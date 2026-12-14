@@ -1,6 +1,6 @@
 # How TCP and QUIC Recover After a Route Change
 
-This is the artifact for our paper of the same name, by Blaise Duncan and Vishv Joshi. It has our measurements, the code that turns them into the paper's figures and tables, and the testbed that collected them.
+This is the artifact for [our paper](paper/route-change-recovery.pdf) of the same name, by Blaise Duncan and Vishv Joshi. It has our measurements, the code that turns them into the paper's figures and tables, and the testbed that collected them.
 
 We downloaded a 40 MB file while the network moved it to another path, with and without a change of the client's address. We compared Linux TCP with three QUIC implementations: quic-go, neqo and picoquic.
 
@@ -63,6 +63,7 @@ Follow-up studies are in `data/followups/`. [docs/results.md](docs/results.md) e
 ## Layout
 
 ```text
+paper/         the paper
 data/          our measurements, one folder per study
 analysis/      figures, tables and comparisons, and the code that reads raw recordings
 experiments/   the studies, the senders and the testbed
