@@ -1,0 +1,33 @@
+{"run_id": "r1-picoquic-c4-150-150-ip-port",
+"events": [
+{"event": "packet_size_changed", "ms_since_switch": -6931.341, "source": "server_qlog", "uncertainty_ms": 0.002, "from_bytes": 1236, "to_bytes": 1424},
+{"event": "packets_lost", "ms_since_switch": -5454.459, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5283.081, "packets": 235, "sent_to": {"old_address": 235}},
+{"event": "packet_size_changed", "ms_since_switch": -5373.749, "source": "server_qlog", "uncertainty_ms": 0.002, "from_bytes": 1424, "to_bytes": 1236},
+{"event": "packets_lost", "ms_since_switch": -4144.26, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -3968.314, "packets": 31, "sent_to": {"old_address": 31}},
+{"event": "packets_lost", "ms_since_switch": -3531.535, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -3458.963, "packets": 6, "sent_to": {"old_address": 6}},
+{"event": "packets_lost", "ms_since_switch": -2230.318, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -2198.935, "packets": 12, "sent_to": {"old_address": 12}},
+{"event": "packets_lost", "ms_since_switch": -933.8, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -923.503, "packets": 2, "sent_to": {"old_address": 2}},
+{"event": "packets_lost", "ms_since_switch": -260.923, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -260.923, "packets": 1, "sent_to": {"old_address": 1}},
+{"event": "switch_earliest", "ms_since_switch": 16.018, "source": "switch_capture"},
+{"event": "switch_latest", "ms_since_switch": 26.494, "source": "switch_capture"},
+{"event": "last_packet_from_old_address", "ms_since_switch": 91.172, "source": "server_capture", "uncertainty_ms": 0.008},
+{"event": "first_packet_from_new_address", "ms_since_switch": 101.615, "source": "server_capture", "uncertainty_ms": 0.008},
+{"event": "path_challenge_sent", "ms_since_switch": 101.652, "source": "server_capture", "uncertainty_ms": 0.008},
+{"event": "last_data_to_old_address", "ms_since_switch": 140.137, "source": "server_capture", "uncertainty_ms": 0.008},
+{"event": "path_confirmed", "ms_since_switch": 251.995, "source": "server_capture", "uncertainty_ms": 0.008},
+{"event": "packets_lost", "ms_since_switch": 252.154, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 266.803, "packets": 293, "sent_to": {"old_address": 293}},
+{"event": "first_data_to_new_address", "ms_since_switch": 252.714, "source": "server_capture", "uncertainty_ms": 0.008},
+{"event": "packets_lost", "ms_since_switch": 402.998, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 402.998, "packets": 79, "sent_to": {"old_address": 79}},
+{"event": "client_speed_recovered", "ms_since_switch": 431.314, "source": "client_qlog", "uncertainty_ms": 0.01},
+{"event": "server_speed_recovered", "ms_since_switch": 587.483, "source": "server_capture", "uncertainty_ms": 10.008},
+{"event": "packets_lost", "ms_since_switch": 1309.724, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 1361.478, "packets": 27, "sent_to": {"new_address": 27}},
+{"event": "packets_lost", "ms_since_switch": 2611.649, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 2684.133, "packets": 13, "sent_to": {"new_address": 13}},
+{"event": "packets_lost", "ms_since_switch": 4871.019, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 4923.019, "packets": 27, "sent_to": {"new_address": 27}},
+{"event": "packets_lost", "ms_since_switch": 6121.57, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 6245.724, "packets": 22, "sent_to": {"new_address": 22}},
+{"event": "packets_lost", "ms_since_switch": 9042.013, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 9093.718, "packets": 24, "sent_to": {"new_address": 24}},
+{"event": "packets_lost", "ms_since_switch": 10344.65, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 10427.532, "packets": 14, "sent_to": {"new_address": 14}},
+{"event": "finish", "ms_since_switch": 12094.447, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "window_cut", "reason": "C4 moves its window all the time"}
+]}

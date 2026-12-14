@@ -1,0 +1,19 @@
+{"run_id": "r5-tcp-150-20-none",
+"events": [
+{"event": "window_cut", "ms_since_switch": 104.917, "source": "tcp_sampler", "uncertainty_ms": 50.042, "before_bytes": 249056, "after_bytes": 173760},
+{"event": "window_cut", "ms_since_switch": 155.113, "source": "tcp_sampler", "uncertainty_ms": 50.196, "before_bytes": 173760, "after_bytes": 149144},
+{"event": "window_cut", "ms_since_switch": 305.379, "source": "tcp_sampler", "uncertainty_ms": 50.05, "before_bytes": 146248, "after_bytes": 98464},
+{"event": "window_cut", "ms_since_switch": 405.534, "source": "tcp_sampler", "uncertainty_ms": 50.063, "before_bytes": 104256, "after_bytes": 72400},
+{"event": "window_cut", "ms_since_switch": 1657.608, "source": "tcp_sampler", "uncertainty_ms": 50.073, "before_bytes": 97016, "after_bytes": 66608},
+{"event": "window_cut", "ms_since_switch": 3110.334, "source": "tcp_sampler", "uncertainty_ms": 50.156, "before_bytes": 97016, "after_bytes": 66608},
+{"event": "window_cut", "ms_since_switch": 4563.468, "source": "tcp_sampler", "uncertainty_ms": 50.162, "before_bytes": 97016, "after_bytes": 66608},
+{"event": "window_cut", "ms_since_switch": 6015.92, "source": "tcp_sampler", "uncertainty_ms": 50.111, "before_bytes": 97016, "after_bytes": 73848},
+{"event": "window_cut", "ms_since_switch": 6066.089, "source": "tcp_sampler", "uncertainty_ms": 50.168, "before_bytes": 73848, "after_bytes": 68056},
+{"event": "window_cut", "ms_since_switch": 7468.75, "source": "tcp_sampler", "uncertainty_ms": 50.038, "before_bytes": 92672, "after_bytes": 66608},
+{"event": "window_cut", "ms_since_switch": 8921.013, "source": "tcp_sampler", "uncertainty_ms": 50.098, "before_bytes": 97016, "after_bytes": 66608},
+{"event": "window_cut", "ms_since_switch": 10373.642, "source": "tcp_sampler", "uncertainty_ms": 50.247, "before_bytes": 97016, "after_bytes": 66608},
+{"event": "finish", "ms_since_switch": 11757.988, "source": "client_log", "uncertainty_ms": 0.0}
+],
+"not_measured": [
+{"event": "packets_lost", "reason": "the kernel keeps no record of single losses"}
+]}

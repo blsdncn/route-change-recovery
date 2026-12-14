@@ -1,0 +1,17 @@
+{"run_id": "r3-neqo-no-discovery-150-none",
+"events": [
+{"event": "packets_lost", "ms_since_switch": -6575.66, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6547.624, "packets": 34},
+{"event": "window_cut", "ms_since_switch": -6575.66, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 654192, "after_bytes": 457934, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": -6482.439, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6384.366, "packets": 174},
+{"event": "packets_lost", "ms_since_switch": -6287.732, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6210.922, "packets": 109},
+{"event": "window_cut", "ms_since_switch": -6287.732, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 464094, "after_bytes": 324865, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": -6062.162, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6030.982, "packets": 14},
+{"event": "window_cut", "ms_since_switch": -6062.162, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 327329, "after_bytes": 229130, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": 5837.151, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": 5837.151, "packets": 1},
+{"event": "window_cut", "ms_since_switch": 5837.151, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 452122, "after_bytes": 316485, "lost_packets": 1},
+{"event": "packets_lost", "ms_since_switch": 5912.192, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": 6024.309, "packets": 13},
+{"event": "packets_lost", "ms_since_switch": 13491.637, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": 13491.637, "packets": 1},
+{"event": "window_cut", "ms_since_switch": 13491.637, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 453237, "after_bytes": 317265, "lost_packets": 1},
+{"event": "packets_lost", "ms_since_switch": 13646.801, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": 13669.964, "packets": 11},
+{"event": "finish", "ms_since_switch": 13995.811, "source": "client_log", "uncertainty_ms": 10.0}
+]}

@@ -1,0 +1,33 @@
+{"run_id": "r5-picoquic-c4-150-150-ip-port",
+"events": [
+{"event": "packets_lost", "ms_since_switch": -6620.704, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -6444.314, "packets": 234, "sent_to": {"old_address": 234}},
+{"event": "packet_size_changed", "ms_since_switch": -6539.992, "source": "server_qlog", "uncertainty_ms": 0.002, "from_bytes": 1424, "to_bytes": 1236},
+{"event": "packets_lost", "ms_since_switch": -5279.538, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5104.019, "packets": 31, "sent_to": {"old_address": 31}},
+{"event": "packets_lost", "ms_since_switch": -4699.896, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -4523.858, "packets": 18, "sent_to": {"old_address": 18}},
+{"event": "packets_lost", "ms_since_switch": -2317.235, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -2265.517, "packets": 27, "sent_to": {"old_address": 27}},
+{"event": "packets_lost", "ms_since_switch": -1045.272, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -921.236, "packets": 22, "sent_to": {"old_address": 22}},
+{"event": "switch_earliest", "ms_since_switch": 25.363, "source": "switch_capture"},
+{"event": "switch_latest", "ms_since_switch": 35.774, "source": "switch_capture"},
+{"event": "last_packet_from_old_address", "ms_since_switch": 100.681, "source": "server_capture", "uncertainty_ms": 0.007},
+{"event": "first_packet_from_new_address", "ms_since_switch": 111.004, "source": "server_capture", "uncertainty_ms": 0.007},
+{"event": "path_challenge_sent", "ms_since_switch": 111.047, "source": "server_capture", "uncertainty_ms": 0.007},
+{"event": "last_data_to_old_address", "ms_since_switch": 137.343, "source": "server_capture", "uncertainty_ms": 0.007},
+{"event": "path_confirmed", "ms_since_switch": 261.63, "source": "server_capture", "uncertainty_ms": 0.007},
+{"event": "packets_lost", "ms_since_switch": 261.675, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 276.619, "packets": 313, "sent_to": {"old_address": 313}},
+{"event": "first_data_to_new_address", "ms_since_switch": 262.266, "source": "server_capture", "uncertainty_ms": 0.007},
+{"event": "client_speed_recovered", "ms_since_switch": 327.647, "source": "client_qlog", "uncertainty_ms": 0.009},
+{"event": "packets_lost", "ms_since_switch": 414.226, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 414.226, "packets": 54, "sent_to": {"old_address": 54}},
+{"event": "server_speed_recovered", "ms_since_switch": 608.051, "source": "server_capture", "uncertainty_ms": 10.007},
+{"event": "packets_lost", "ms_since_switch": 1330.364, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 1396.32, "packets": 23, "sent_to": {"new_address": 23}},
+{"event": "packets_lost", "ms_since_switch": 2707.849, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 2707.849, "packets": 1, "sent_to": {"new_address": 1}},
+{"event": "packets_lost", "ms_since_switch": 3360.031, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 3360.031, "packets": 1, "sent_to": {"new_address": 1}},
+{"event": "packets_lost", "ms_since_switch": 4926.788, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 4993.031, "packets": 23, "sent_to": {"new_address": 23}},
+{"event": "packets_lost", "ms_since_switch": 6294.09, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 6294.09, "packets": 1, "sent_to": {"new_address": 1}},
+{"event": "packets_lost", "ms_since_switch": 6946.258, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 6956.613, "packets": 2, "sent_to": {"new_address": 2}},
+{"event": "packets_lost", "ms_since_switch": 8502.768, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 8554.453, "packets": 23, "sent_to": {"new_address": 23}},
+{"event": "packets_lost", "ms_since_switch": 9817.703, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 9838.399, "packets": 4, "sent_to": {"new_address": 4}},
+{"event": "finish", "ms_since_switch": 10622.867, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "window_cut", "reason": "C4 moves its window all the time"}
+]}

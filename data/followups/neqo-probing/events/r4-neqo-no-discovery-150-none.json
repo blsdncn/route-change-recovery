@@ -1,0 +1,16 @@
+{"run_id": "r4-neqo-no-discovery-150-none",
+"events": [
+{"event": "packets_lost", "ms_since_switch": -5463.116, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5433.686, "packets": 34},
+{"event": "window_cut", "ms_since_switch": -5463.116, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 649264, "after_bytes": 454484, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": -5367.45, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5273.216, "packets": 174},
+{"event": "packets_lost", "ms_since_switch": -5172.814, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5098.09, "packets": 110},
+{"event": "window_cut", "ms_since_switch": -5172.814, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 460644, "after_bytes": 322450, "lost_packets": 3},
+{"event": "packets_lost", "ms_since_switch": -4942.012, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -4911.996, "packets": 11},
+{"event": "window_cut", "ms_since_switch": -4942.012, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 324914, "after_bytes": 227439, "lost_packets": 1},
+{"event": "packets_lost", "ms_since_switch": 7036.331, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 7209.841, "packets": 24},
+{"event": "window_cut", "ms_since_switch": 7036.331, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 457823, "after_bytes": 320476, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": 11980.974, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 11980.974, "packets": 2},
+{"event": "window_cut", "ms_since_switch": 11980.974, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 454764, "after_bytes": 318334, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": 12133.152, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 12158.259, "packets": 13},
+{"event": "finish", "ms_since_switch": 15582.06, "source": "client_log", "uncertainty_ms": 10.0}
+]}

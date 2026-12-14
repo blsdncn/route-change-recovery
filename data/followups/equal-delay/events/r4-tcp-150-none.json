@@ -1,0 +1,13 @@
+{"run_id": "r4-tcp-150-none",
+"events": [
+{"event": "window_cut", "ms_since_switch": 5514.662, "source": "tcp_sampler", "uncertainty_ms": 49.961, "before_bytes": 411232, "after_bytes": 373584},
+{"event": "window_cut", "ms_since_switch": 5564.919, "source": "tcp_sampler", "uncertainty_ms": 50.257, "before_bytes": 373584, "after_bytes": 334488},
+{"event": "window_cut", "ms_since_switch": 5614.895, "source": "tcp_sampler", "uncertainty_ms": 49.976, "before_bytes": 334488, "after_bytes": 296840},
+{"event": "window_cut", "ms_since_switch": 9521.897, "source": "tcp_sampler", "uncertainty_ms": 49.987, "before_bytes": 389512, "after_bytes": 353312},
+{"event": "window_cut", "ms_since_switch": 9572.001, "source": "tcp_sampler", "uncertainty_ms": 50.105, "before_bytes": 353312, "after_bytes": 317112},
+{"event": "window_cut", "ms_since_switch": 9622.039, "source": "tcp_sampler", "uncertainty_ms": 50.037, "before_bytes": 317112, "after_bytes": 285256},
+{"event": "finish", "ms_since_switch": 12758.788, "source": "client_log", "uncertainty_ms": 0.0}
+],
+"not_measured": [
+{"event": "packets_lost", "reason": "the kernel keeps no record of single losses"}
+]}

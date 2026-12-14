@@ -1,0 +1,11 @@
+{
+  "migration": {"file": "migration.tar.zst", "url": null, "bytes": 17759471022, "sha256": "409b60281bb846c8ad22c06a06d7cf9d6eb8348c32ff5253efe5e4fd2fb0024c", "unpacked_bytes": 21085916748},
+  "quicgo-reset": {"file": "quicgo-reset.tar.zst", "url": null, "bytes": 3153045627, "sha256": "e49a530803b2e9e0948c4f8a0dc0780475eac00b2ad0b05f1b97378ba25fbb8f", "unpacked_bytes": 3572062928},
+  "neqo-probing": {"file": "neqo-probing.tar.zst", "url": null, "bytes": 1911697382, "sha256": "20dd687479dce6fad4cdbc3d0c98d9eb1f6a61bfc62d11ce0454e259cb8fd71c", "unpacked_bytes": 2166297846},
+  "picoquic-controllers": {"file": "picoquic-controllers.tar.zst", "url": null, "bytes": 1400161608, "sha256": "9021e140e464f68c6a52271cdb522ec856560d4e22a02cbb2da0785217e6b45b", "unpacked_bytes": 1598521184},
+  "picoquic-builds": {"file": "picoquic-builds.tar.zst", "url": null, "bytes": 1456307514, "sha256": "6fc085e834cdd8d98d5367d1641734b380366afb8cfc55b46e49bc3ac6ede2d3", "unpacked_bytes": 1694595918},
+  "additional-conditions": {"file": "additional-conditions.tar.zst", "url": null, "bytes": 2092468119, "sha256": "bed8cedfe5477d37a97985d7657367aa6ac2f35894091f3de57ddd8495516a0c", "unpacked_bytes": 2389976658},
+  "picoquic-c4": {"file": "picoquic-c4.tar.zst", "url": null, "bytes": 1355827307, "sha256": "ccad9cd64c4df09a03b3583aa7919097f04c492fc4393c3b2deda322a74e969a", "unpacked_bytes": 1545601133},
+  "equal-delay": {"file": "equal-delay.tar.zst", "url": null, "bytes": 5129781371, "sha256": "82ce5b1847cb4723de78e9665f72c28700063328821f54447e7672a15767d8c0", "unpacked_bytes": 5982569081},
+  "equal-delay-cubic": {"file": "equal-delay-cubic.tar.zst", "url": null, "bytes": 1958559745, "sha256": "2b3813260be2f50509375c21420aa529d77c0b37dc273cee2632af5e62ac0f96", "unpacked_bytes": 2245174514}
+}

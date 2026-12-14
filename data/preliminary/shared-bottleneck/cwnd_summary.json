@@ -1,0 +1,397 @@
+{
+  "note": "Condition-level mean congestion window at the route switch (or matched control pseudo-event) copied from the original second-study summary export. Per-run congestion window samples were recorded only in the raw campaign archive, not in the local summary export, so they are kept here rather than duplicated as constants in runs.csv.",
+  "source_commit": "fe1cd5f",
+  "experiment_commit": "3c2af7a",
+  "cells": [
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "150",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 220697.1875,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 58748.5,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "20mbps",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 52147.4375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "40mbps",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 100305.75,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "150-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 224856.375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20-150",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 52590.375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 54011.1875,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "40-20mbps",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 103208.125,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "150",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 175727.8125,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 63224.25,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "20mbps",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 65394.3125,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "40mbps",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 122822.5625,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "150-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 181203.75,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20-150",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 60851.5,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 57222.4375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "40-20mbps",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 133185.8125,
+      "unit": "bytes"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "150",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 151.4375,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 35.125,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "20mbps",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 36.8125,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "40mbps",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 70.5625,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "150-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 160.25,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20-150",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 36.375,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "shared-bottleneck",
+      "route": "20-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 36.1875,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "downloads",
+      "topology": "per-path-bottleneck",
+      "route": "40-20mbps",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 68.0625,
+      "unit": "segments"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "150",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 364020.125,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 91122.1875,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "150-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 362881.4375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20-150",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 91693.875,
+      "unit": "bytes"
+    },
+    {
+      "sender": "mvfst",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 93531.75,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "150",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 102270.375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 67603.8125,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "150-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 105039.0625,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20-150",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 67147.6875,
+      "unit": "bytes"
+    },
+    {
+      "sender": "quiche",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 67620.375,
+      "unit": "bytes"
+    },
+    {
+      "sender": "tcp",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "150",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 47.4375,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20",
+      "switched": "no",
+      "runs": 16,
+      "mean_cwnd_at_switch": 57.5,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "150-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 51.375,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20-150",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 57.4375,
+      "unit": "segments"
+    },
+    {
+      "sender": "tcp",
+      "workload": "web-pages",
+      "topology": "shared-bottleneck",
+      "route": "20-20",
+      "switched": "yes",
+      "runs": 16,
+      "mean_cwnd_at_switch": 57.375,
+      "unit": "segments"
+    }
+  ]
+}

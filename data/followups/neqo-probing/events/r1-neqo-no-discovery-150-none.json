@@ -1,0 +1,16 @@
+{"run_id": "r1-neqo-no-discovery-150-none",
+"events": [
+{"event": "packets_lost", "ms_since_switch": -5910.243, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5885.767, "packets": 33},
+{"event": "window_cut", "ms_since_switch": -5910.243, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 654192, "after_bytes": 457934, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": -5816.772, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5719.501, "packets": 174},
+{"event": "packets_lost", "ms_since_switch": -5622.192, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5541.023, "packets": 103},
+{"event": "window_cut", "ms_since_switch": -5622.192, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 461630, "after_bytes": 323141, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": -5381.239, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5359.344, "packets": 5},
+{"event": "window_cut", "ms_since_switch": -5381.239, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 325605, "after_bytes": 227923, "lost_packets": 1},
+{"event": "packets_lost", "ms_since_switch": 6548.552, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 6621.978, "packets": 6},
+{"event": "window_cut", "ms_since_switch": 6548.552, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 454611, "after_bytes": 318227, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": 6675.06, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 6719.06, "packets": 6},
+{"event": "packets_lost", "ms_since_switch": 11992.394, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 11992.394, "packets": 1},
+{"event": "window_cut", "ms_since_switch": 11992.394, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 453747, "after_bytes": 317622, "lost_packets": 1},
+{"event": "finish", "ms_since_switch": 14895.972, "source": "client_log", "uncertainty_ms": 10.0}
+]}

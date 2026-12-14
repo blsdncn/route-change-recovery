@@ -1,0 +1,18 @@
+{"run_id": "r1-picoquic-c4-150-20-none",
+"events": [
+{"event": "packets_lost", "ms_since_switch": -5431.172, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5230.652, "packets": 249},
+{"event": "packet_size_changed", "ms_since_switch": -5350.519, "source": "server_qlog", "uncertainty_ms": 0.002, "from_bytes": 1424, "to_bytes": 1236},
+{"event": "packets_lost", "ms_since_switch": -4090.167, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -3914.209, "packets": 31},
+{"event": "packets_lost", "ms_since_switch": -3500.062, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -3324.123, "packets": 19},
+{"event": "packets_lost", "ms_since_switch": -1118.123, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -1051.798, "packets": 28},
+{"event": "packets_lost", "ms_since_switch": 63.743, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 136.371, "packets": 190},
+{"event": "packets_lost", "ms_since_switch": 362.068, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 382.759, "packets": 5},
+{"event": "packets_lost", "ms_since_switch": 2144.369, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 2144.369, "packets": 2},
+{"event": "packets_lost", "ms_since_switch": 2276.367, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 2315.163, "packets": 8},
+{"event": "packets_lost", "ms_since_switch": 3820.087, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 3849.137, "packets": 8},
+{"event": "packets_lost", "ms_since_switch": 4015.676, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 4015.676, "packets": 1},
+{"event": "finish", "ms_since_switch": 11178.507, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "window_cut", "reason": "C4 moves its window all the time"}
+]}

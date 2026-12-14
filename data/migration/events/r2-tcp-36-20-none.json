@@ -1,0 +1,19 @@
+{"run_id": "r2-tcp-36-20-none",
+"events": [
+{"event": "window_cut", "ms_since_switch": 104.841, "source": "tcp_sampler", "uncertainty_ms": 49.989, "before_bytes": 124528, "after_bytes": 86880},
+{"event": "window_cut", "ms_since_switch": 755.835, "source": "tcp_sampler", "uncertainty_ms": 49.966, "before_bytes": 94120, "after_bytes": 66608},
+{"event": "window_cut", "ms_since_switch": 2158.06, "source": "tcp_sampler", "uncertainty_ms": 49.997, "before_bytes": 97016, "after_bytes": 76744},
+{"event": "window_cut", "ms_since_switch": 2208.134, "source": "tcp_sampler", "uncertainty_ms": 50.073, "before_bytes": 76744, "after_bytes": 68056},
+{"event": "window_cut", "ms_since_switch": 3610.639, "source": "tcp_sampler", "uncertainty_ms": 50.174, "before_bytes": 97016, "after_bytes": 75296},
+{"event": "window_cut", "ms_since_switch": 3660.712, "source": "tcp_sampler", "uncertainty_ms": 50.073, "before_bytes": 75296, "after_bytes": 68056},
+{"event": "window_cut", "ms_since_switch": 5063.121, "source": "tcp_sampler", "uncertainty_ms": 50.068, "before_bytes": 97016, "after_bytes": 76744},
+{"event": "window_cut", "ms_since_switch": 5113.213, "source": "tcp_sampler", "uncertainty_ms": 50.092, "before_bytes": 76744, "after_bytes": 68056},
+{"event": "window_cut", "ms_since_switch": 6515.937, "source": "tcp_sampler", "uncertainty_ms": 49.992, "before_bytes": 97016, "after_bytes": 79640},
+{"event": "window_cut", "ms_since_switch": 6566.093, "source": "tcp_sampler", "uncertainty_ms": 50.156, "before_bytes": 79640, "after_bytes": 68056},
+{"event": "window_cut", "ms_since_switch": 7968.4, "source": "tcp_sampler", "uncertainty_ms": 50.042, "before_bytes": 97016, "after_bytes": 82536},
+{"event": "window_cut", "ms_since_switch": 8018.541, "source": "tcp_sampler", "uncertainty_ms": 50.141, "before_bytes": 82536, "after_bytes": 68056},
+{"event": "finish", "ms_since_switch": 9048.13, "source": "client_log", "uncertainty_ms": 0.0}
+],
+"not_measured": [
+{"event": "packets_lost", "reason": "the kernel keeps no record of single losses"}
+]}

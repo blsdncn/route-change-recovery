@@ -1,0 +1,30 @@
+{"run_id": "r2-quic-go-keep-150-150-port",
+"events": [
+{"event": "packets_lost", "ms_since_switch": -6893.169, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -6741.763, "packets": 116, "sent_to": {"old_address": 116}},
+{"event": "window_cut", "ms_since_switch": -6893.157, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 586240, "after_bytes": 410368, "lost_packets": 2, "sent_to": {"old_address": 2}},
+{"event": "packet_size_changed", "ms_since_switch": -6591.457, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1366},
+{"event": "packets_lost", "ms_since_switch": -6512.777, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -6477.103, "packets": 27, "sent_to": {"old_address": 27}},
+{"event": "window_cut", "ms_since_switch": -6512.768, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 410368, "after_bytes": 287257, "lost_packets": 1, "sent_to": {"old_address": 1}},
+{"event": "packet_size_changed", "ms_since_switch": -5839.575, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1409},
+{"event": "packet_size_changed", "ms_since_switch": -5087.972, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1430},
+{"event": "packet_size_changed", "ms_since_switch": -4333.922, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1441},
+{"event": "switch_earliest", "ms_since_switch": 25.372, "source": "switch_capture"},
+{"event": "switch_latest", "ms_since_switch": 26.61, "source": "switch_capture"},
+{"event": "last_packet_from_old_address", "ms_since_switch": 100.438, "source": "server_capture", "uncertainty_ms": 0.005},
+{"event": "first_packet_from_new_address", "ms_since_switch": 101.732, "source": "server_capture", "uncertainty_ms": 0.005},
+{"event": "path_challenge_sent", "ms_since_switch": 101.88, "source": "server_capture", "uncertainty_ms": 0.005},
+{"event": "last_data_to_old_address", "ms_since_switch": 101.941, "source": "server_capture", "uncertainty_ms": 0.005},
+{"event": "path_confirmed", "ms_since_switch": 252.381, "source": "server_capture", "uncertainty_ms": 0.005},
+{"event": "packets_lost", "ms_since_switch": 252.657, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 253.146, "packets": 249, "sent_to": {"old_address": 249}},
+{"event": "window_cut", "ms_since_switch": 253.153, "source": "server_qlog", "uncertainty_ms": 0.002, "before_bytes": 350221, "after_bytes": 245154, "lost_packets": 249, "sent_to": {"old_address": 249}},
+{"event": "first_data_to_new_address", "ms_since_switch": 253.362, "source": "server_capture", "uncertainty_ms": 0.005},
+{"event": "packet_size_changed", "ms_since_switch": 1157.096, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1326},
+{"event": "packet_size_changed", "ms_since_switch": 1910.398, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1389},
+{"event": "packet_size_changed", "ms_since_switch": 2663.078, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1420},
+{"event": "packet_size_changed", "ms_since_switch": 3416.153, "source": "server_qlog", "uncertainty_ms": 0.002, "to_bytes": 1436},
+{"event": "server_speed_recovered", "ms_since_switch": 7451.489, "source": "server_capture", "uncertainty_ms": 10.005},
+{"event": "finish", "ms_since_switch": 12989.414, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "client_speed_recovered", "reason": "no download by the same sender in this round stayed on the new route"}
+]}

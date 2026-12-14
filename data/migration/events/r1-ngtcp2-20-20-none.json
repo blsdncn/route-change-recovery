@@ -1,0 +1,9 @@
+{"run_id": "r1-ngtcp2-20-20-none",
+"events": [
+{"event": "finish", "ms_since_switch": 10233.575, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "packet_size_changed", "reason": "the log names no start time"},
+{"event": "packets_lost", "reason": "the log names no start time"},
+{"event": "window_cut", "reason": "the log names no start time"}
+]}

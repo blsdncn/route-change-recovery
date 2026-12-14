@@ -1,0 +1,20 @@
+{"run_id": "r2-neqo-150-150-none",
+"events": [
+{"event": "packet_size_changed", "ms_since_switch": -7417.855, "source": "server_qlog", "uncertainty_ms": 0.003, "from_bytes": 1232, "to_bytes": 1332},
+{"event": "packet_size_changed", "ms_since_switch": -7267.427, "source": "server_qlog", "uncertainty_ms": 0.003, "from_bytes": 1332, "to_bytes": 1372},
+{"event": "packet_size_changed", "ms_since_switch": -7117.036, "source": "server_qlog", "uncertainty_ms": 0.003, "from_bytes": 1372, "to_bytes": 1422},
+{"event": "oversized_probe_dropped", "ms_since_switch": -6968.846, "source": "server_log", "uncertainty_ms": 0.003, "probe_bytes": 1999, "batch_packets": 2, "batch_bytes": 3146},
+{"event": "packet_size_changed", "ms_since_switch": -6966.527, "source": "server_qlog", "uncertainty_ms": 0.003, "from_bytes": 1422, "to_bytes": 1452},
+{"event": "packets_lost", "ms_since_switch": -6809.654, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6809.654, "packets": 2},
+{"event": "window_cut", "ms_since_switch": -6809.654, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 198330, "after_bytes": 138831, "lost_packets": 2},
+{"event": "oversized_probe_dropped", "ms_since_switch": -6775.708, "source": "server_log", "uncertainty_ms": 0.003, "probe_bytes": 1999, "batch_packets": 1, "batch_bytes": 1999},
+{"event": "oversized_probe_dropped", "ms_since_switch": -6606.098, "source": "server_log", "uncertainty_ms": 0.003, "probe_bytes": 1999, "batch_packets": 2, "batch_bytes": 3451},
+{"event": "packets_lost", "ms_since_switch": -6603.804, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6603.804, "packets": 1},
+{"event": "packets_lost", "ms_since_switch": -6435.751, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": -6435.751, "packets": 2},
+{"event": "window_cut", "ms_since_switch": -6435.751, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 144639, "after_bytes": 101247, "lost_packets": 2},
+{"event": "packets_lost", "ms_since_switch": 5279.684, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": 5460.448, "packets": 15},
+{"event": "window_cut", "ms_since_switch": 5279.684, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 442467, "after_bytes": 309726, "lost_packets": 1},
+{"event": "packets_lost", "ms_since_switch": 14239.03, "source": "server_qlog", "uncertainty_ms": 0.003, "until_ms": 14239.03, "packets": 2},
+{"event": "window_cut", "ms_since_switch": 14239.03, "source": "server_qlog", "uncertainty_ms": 0.003, "before_bytes": 453474, "after_bytes": 317431, "lost_packets": 2},
+{"event": "finish", "ms_since_switch": 17337.575, "source": "client_log", "uncertainty_ms": 10.0}
+]}

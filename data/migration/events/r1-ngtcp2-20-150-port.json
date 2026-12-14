@@ -1,0 +1,20 @@
+{"run_id": "r1-ngtcp2-20-150-port",
+"events": [
+{"event": "switch_earliest", "ms_since_switch": 24.037, "source": "switch_capture"},
+{"event": "switch_latest", "ms_since_switch": 25.387, "source": "switch_capture"},
+{"event": "last_packet_from_old_address", "ms_since_switch": 34.057, "source": "server_capture", "uncertainty_ms": 0.009},
+{"event": "last_data_to_old_address", "ms_since_switch": 55.51, "source": "server_capture", "uncertainty_ms": 0.009},
+{"event": "first_packet_from_new_address", "ms_since_switch": 100.524, "source": "server_capture", "uncertainty_ms": 0.009},
+{"event": "path_challenge_sent", "ms_since_switch": 100.78, "source": "server_capture", "uncertainty_ms": 0.009},
+{"event": "first_data_to_new_address", "ms_since_switch": 155.984, "source": "server_capture", "uncertainty_ms": 0.009},
+{"event": "path_confirmed", "ms_since_switch": 251.396, "source": "server_capture", "uncertainty_ms": 0.009},
+{"event": "server_speed_recovered", "ms_since_switch": 9487.483, "source": "server_capture", "uncertainty_ms": 10.009},
+{"event": "finish", "ms_since_switch": 16837.848, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "client_speed_recovered", "reason": "the client's log has no usable clock"},
+{"event": "packet_size_changed", "reason": "the log names no start time"},
+{"event": "packets_lost", "reason": "the log names no start time"},
+{"event": "window_cut", "reason": "the log names no start time"},
+{"event": "window_reset", "reason": "the log names no start time"}
+]}

@@ -1,0 +1,20 @@
+{"run_id": "r2-picoquic-c4-150-none",
+"events": [
+{"event": "packet_size_changed", "ms_since_switch": -7568.802, "source": "server_qlog", "uncertainty_ms": 0.002, "from_bytes": 1236, "to_bytes": 1424},
+{"event": "packets_lost", "ms_since_switch": -6086.961, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -5915.578, "packets": 245},
+{"event": "packet_size_changed", "ms_since_switch": -6006.282, "source": "server_qlog", "uncertainty_ms": 0.002, "from_bytes": 1424, "to_bytes": 1236},
+{"event": "packets_lost", "ms_since_switch": -4766.453, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -4601.07, "packets": 30},
+{"event": "packets_lost", "ms_since_switch": -4062.515, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -3907.196, "packets": 24},
+{"event": "packets_lost", "ms_since_switch": -2321.27, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -2275.478, "packets": 19},
+{"event": "packets_lost", "ms_since_switch": -985.94, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": -954.897, "packets": 5},
+{"event": "packets_lost", "ms_since_switch": 1242.989, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 1308.983, "packets": 27},
+{"event": "packets_lost", "ms_since_switch": 2524.124, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 2627.625, "packets": 17},
+{"event": "packets_lost", "ms_since_switch": 4793.263, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 4845.336, "packets": 26},
+{"event": "packets_lost", "ms_since_switch": 6086.284, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 6138.0, "packets": 9},
+{"event": "packets_lost", "ms_since_switch": 8313.789, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 8365.54, "packets": 27},
+{"event": "packets_lost", "ms_since_switch": 9574.032, "source": "server_qlog", "uncertainty_ms": 0.002, "until_ms": 9708.547, "packets": 22},
+{"event": "finish", "ms_since_switch": 10888.252, "source": "client_log", "uncertainty_ms": 10.0}
+],
+"not_measured": [
+{"event": "window_cut", "reason": "C4 moves its window all the time"}
+]}
