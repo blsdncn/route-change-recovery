@@ -73,7 +73,8 @@ def main(argv=None):
     parser.add_argument("--jobs", type=int, default=None, help="attempts decoded at once. Default: half the CPUs, up to 8")
     args = parser.parse_args(argv)
     if not args.study and not args.input:
-        parser.error("name a study or an input folder. Studies: " + ", ".join(names))
+        parser.exit(2, "Which study? For example: make extract STUDY=picoquic-c4\n"
+                       "Studies: %s\nOr give a folder of your own with INPUT=\n" % ", ".join(names))
     if shutil.which("tshark") is None:
         parser.exit(1, "tshark is missing. Install it with: sudo apt install tshark\n")
     published = None

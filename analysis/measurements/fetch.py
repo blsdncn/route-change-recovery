@@ -28,6 +28,8 @@ def gigabytes(size):
 
 def entry_for(study, recordings=RECORDINGS):
     entries = json.loads(Path(recordings).read_text())
+    if not study:
+        raise ValueError("Which study? For example: make download STUDY=picoquic-c4\nStudies: " + ", ".join(entries))
     if study not in entries:
         raise ValueError("Unknown study %r. Choose from: %s" % (study, ", ".join(entries)))
     entry = entries[study]
