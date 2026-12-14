@@ -1,0 +1,25 @@
+{
+  "containernet": "containernet/containernet@sha256:fd8ab07dc0282ef4f734e089908b5f31ff240184e79bcb02803c4f3b7a276d63",
+  "bases": {
+    "ubuntu:24.04": "ubuntu@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec",
+    "cloudflare/quiche-qns:latest": "cloudflare/quiche-qns@sha256:ae172a9d671340019913776d66a62bda2e1bdb81e3ad519e3e869d905aa0f447",
+    "ghcr.io/meta/proxygen/mvfst-interop:latest": "ghcr.io/meta/proxygen/mvfst-interop@sha256:7d5ed6d37e5c743c26eba7e0356498e81c43387fc2a0f694e7cc11c752bf4e95"
+  },
+  "adapters": {
+    "tcp_tls": {
+      "tag": "trp-tcp:00f5dbc6f341",
+      "commit": "00f5dbc6f341aa1264b777d027a85ae7a206ca41",
+      "id": "sha256:22a10c6dc89d3b5de19315c7a1a99383c831c5a67552a78530828faddc95b51d"
+    },
+    "quiche": {
+      "tag": "trp-quiche:0306fe9e612c",
+      "commit": "0306fe9e612c3ca8395eb3527bd9a83ffb5b5ee4",
+      "id": "sha256:600f156a5e82b542150e9b9d3226bff0bc2e88e0a9525b722d2acf7e84cd79d8"
+    },
+    "mvfst": {
+      "tag": "trp-mvfst:73bec239c3ed",
+      "commit": "73bec239c3edc7240cfe77c8ce7b88918e949135",
+      "id": "sha256:343854fa0c3e2b556fc493bea7c243f3b12c5beb0cef5af533a80a5a902f1104"
+    }
+  }
+}

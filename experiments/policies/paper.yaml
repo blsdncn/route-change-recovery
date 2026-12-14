@@ -1,0 +1,8 @@
+# The measurement rules the paper used. They do not reproduce our hardware.
+stalls: retry           # a download with a timing stall is rejected and repeated
+stall_threshold_ms: 5
+capture_start_pause_ms: 20
+stall_retries: 5
+other_retries: 2
+# Stop the run when more than this share of attempts stall, once there are enough attempts to judge.
+stall_limit: {share: 0.25, min_attempts: 100}

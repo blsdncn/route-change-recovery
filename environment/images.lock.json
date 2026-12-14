@@ -1,0 +1,84 @@
+{
+  "tcp": {
+    "build": "docker/tcp",
+    "tag": "route-change-recovery-tcp:local",
+    "context": "../experiments/endpoints/tcp",
+    "platform": "linux/amd64",
+    "ubuntu_base": "ubuntu:24.04@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec",
+    "ubuntu_snapshot": "20261120T065016Z",
+    "verify": {
+      "kind": "manifest",
+      "manifest": "docker/tcp/manifest.json",
+      "manifest_sha256": "338f3f996fd7dbddaac7109031500b3a7aac61e84e67f5c49b9e43be2e46eb48",
+      "application_files": 14,
+      "package_versions": 128,
+      "runtime_files": 27
+    }
+  },
+  "quic-go": {
+    "pull": "martenseemann/quic-go-interop@sha256:84082175f7a42048267a65ac6279bde54aebfba82ca22faedac783703e747041",
+    "platform": "linux/amd64"
+  },
+  "quic-go-patched": {
+    "build": "docker/quic-go",
+    "base": "quic-go",
+    "tag": "route-change-recovery-quic-go-patched:local",
+    "platform": "linux/amd64",
+    "source": {
+      "repo": "https://github.com/quic-go/quic-go.git",
+      "commit": "098776f6acce57190f41178fa488ea3c14110595",
+      "patch": "patches/quic-go-keep-cc.patch",
+      "go_version": "1.27.0",
+      "go_url": "https://dl.google.com/go/go1.27.0.linux-amd64.tar.gz",
+      "go_sha256": "675c26c449cbb18fc24b74650de1eabbae6e16f64326fd85a283fb3b58280685",
+      "goamd64": "v1",
+      "qlog_version": "098776f"
+    },
+    "verify": {
+      "kind": "binary_overlay",
+      "base": "quic-go",
+      "extra_layers": 1,
+      "files": {
+        "/quic-go/server": "5be1bab339a8d0a8c4abd3c225e005a75d5dd12919062eaa7b3230d8e8930b04"
+      }
+    }
+  },
+  "neqo": {
+    "pull": "ghcr.io/mozilla/neqo-qns@sha256:ff219efb5cf1f31166be68a34c899cf29bf785edfc61f813acfeb704d3f7d19b",
+    "platform": "linux/amd64"
+  },
+  "picoquic": {
+    "pull": "privateoctopus/picoquic@sha256:4d1da8e8557cbe526fda8ea7741ff9278aafb7f7c37d3f96a3e38441cfd9ccce",
+    "platform": "linux/amd64"
+  },
+  "picoquic-updated": {
+    "build": "docker/picoquic",
+    "base": "picoquic",
+    "tag": "route-change-recovery-picoquic-updated:local",
+    "platform": "linux/amd64",
+    "source": {
+      "repo": "https://github.com/private-octopus/picoquic.git",
+      "commit": "3fc2837696fbd7f618fe7b835aee961dd28290c9",
+      "picotls_repo": "https://github.com/h2o/picotls.git",
+      "picotls_commit": "e446233b4100ebcdec60901c05bfb7f4cd369c5d",
+      "builder_base": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+      "ubuntu_snapshot": "20261211T060000Z"
+    },
+    "verify": {
+      "kind": "binary_overlay",
+      "base": "picoquic",
+      "extra_layers": 1,
+      "files": {
+        "/picoquic/picoquicdemo": "cf4aa63c254231f7f7f62e2fa257c6977862115f0b4e71e26603605b7390e292"
+      }
+    }
+  },
+  "ngtcp2": {
+    "pull": "ghcr.io/ngtcp2/ngtcp2-interop@sha256:734de5614faaddd314753a9d8eecbdbc51836b90562432a297f0f2d77437c642",
+    "platform": "linux/amd64"
+  },
+  "containernet": {
+    "pull": "containernet/containernet@sha256:fd8ab07dc0282ef4f734e089908b5f31ff240184e79bcb02803c4f3b7a276d63",
+    "platform": "linux/amd64"
+  }
+}

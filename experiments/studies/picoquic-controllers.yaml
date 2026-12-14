@@ -1,0 +1,5 @@
+# picoquic with its default C4 controller and with CUBIC.
+rounds: 5
+runs:
+  - {route: [150, 20-150], change: none, sender: [picoquic-c4, picoquic-cubic]}
+  - {route: 20-150, change: ip-port, sender: [picoquic-c4, picoquic-cubic]}

@@ -1,0 +1,33 @@
+--- a/apps/src/bin/quiche-server.rs
++++ b/apps/src/bin/quiche-server.rs
+@@ -53,6 +53,10 @@
+
+ const MAX_DATAGRAM_SIZE: usize = 1350;
+
++#[cfg(feature = "qlog")]
++#[path = "../mech_qlog.rs"]
++mod mech_qlog;
++
+ fn main() {
+     let mut buf = [0; MAX_BUF_SIZE];
+     let mut out = [0; MAX_BUF_SIZE];
+@@ -378,13 +382,11 @@
+                 #[cfg(feature = "qlog")]
+                 {
+                     if let Some(dir) = std::env::var_os("QLOGDIR") {
+-                        let id = format!("{:?}", scid);
+-                        let writer = make_qlog_writer(&dir, "server", &id);
+-
+-                        conn.set_qlog(
+-                            std::boxed::Box::new(writer),
+-                            "quiche-server qlog".to_string(),
+-                            format!("{} id={}", "quiche-server qlog", id),
+-                        );
++                        if next_client_id < 3 {
++                            let log = mech_qlog::RecoveryLog::open(
++                                std::path::Path::new(&dir), "h8", from.port(),
++                            ).expect("open server qlog");
++                            conn.set_qlog(Box::new(log), "trp quiche server".into(), String::new());
++                        }
+                     }
+                 }

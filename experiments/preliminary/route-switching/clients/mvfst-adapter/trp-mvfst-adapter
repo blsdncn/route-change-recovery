@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Strict public CLI/plan parser; exec the single-process native worker."""
+import argparse
+import ipaddress
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+
+MAX = (1 << 63) - 1
+NATIVE = '/usr/local/libexec/trp-mvfst-worker'
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique(pairs):
+    obj = {}
+    for key, value in pairs:
+        require(key not in obj, 'duplicate JSON key: ' + key)
+        obj[key] = value
+    return obj
+
+
+def keys(value, names):
+    require(type(value) is dict and value.keys() == set(names.split()),
+            'expected exactly these properties: ' + names)
+
+
+def integer(value, minimum=0, maximum=MAX):
+    return type(value) is int and minimum <= value <= maximum
+
+
+def matches(pattern, value):
+    return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+
+def ident(value):
+    return matches(r'[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}', value)
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip()) and '\0' not in value
+
+
+def digest(value):
+    return matches(r'[0-9a-f]{64}', value)
+
+
+def validate(plan, session_id, now):
+    keys(plan, 'identity workload session_count monotonic_origin_ns start_offset_ns '
+               'observation_end_offset_ns connect_timeout_ns request_timeout_ns progress_interval_ns '
+               'seed draw_algorithm phase_distribution think_distribution objects sessions')
+    identity = plan['identity']
+    keys(identity, 'schema_version campaign_id config_sha256 run_id attempt_id')
+    require(integer(identity['schema_version'], 1, 1) and digest(identity['config_sha256'])
+            and all(ident(identity[k]) for k in ('campaign_id', 'run_id', 'attempt_id')), 'invalid v1 identity')
+    bulk = plan['workload'] == 'bulk'
+    require(bulk or plan['workload'] == 'sparse', 'invalid workload')
+    origin, start, stop = (plan[k] for k in ('monotonic_origin_ns', 'start_offset_ns', 'observation_end_offset_ns'))
+    require(integer(origin, maximum=now) and integer(start) and integer(stop)
+            and start < stop and now - origin < stop and origin + stop <= MAX, 'invalid clock window')
+    headroom = MAX - origin - stop
+    for key in ('connect_timeout_ns', 'request_timeout_ns', 'progress_interval_ns'):
+        limit = min(headroom, 25_000_000) if key == 'progress_interval_ns' else headroom
+        require(integer(plan[key], 1, limit), 'invalid ' + key)
+    require(integer(plan['seed']) and text(plan['draw_algorithm']) and text(plan['phase_distribution'])
+            and (plan['think_distribution'] is None if bulk else text(plan['think_distribution'])), 'invalid draw metadata')
+    objects = plan['objects']
+    require(isinstance(objects, dict) and objects, 'invalid object catalog')
+    for key, obj in objects.items():
+        keys(obj, 'path bytes sha256')
+        require(ident(key) and digest(obj['sha256']) and integer(obj['bytes'], 1)
+                and matches(r'/[!-~]*', obj['path']) and not any(c in obj['path'] for c in '?#'), 'invalid object')
+    sessions = plan['sessions']
+    require(isinstance(sessions, list) and integer(plan['session_count'], 1)
+            and len(sessions) == plan['session_count'], 'invalid session count')
+    by_id = {}
+    for session in sessions:
+        keys(session, 'session_id phase_ns requests think_times_ns')
+        sid, phase, requests, gaps = (session[k] for k in ('session_id', 'phase_ns', 'requests', 'think_times_ns'))
+        require(ident(sid) and sid not in by_id and integer(phase, maximum=stop-start-1), 'invalid session identity/phase')
+        require(isinstance(requests, list) and (len(requests) == 1 if bulk else len(requests) >= 2)
+                and all(ident(r) and r in objects for r in requests)
+                and sum(objects[r]['bytes'] for r in requests) <= MAX, 'invalid requests')
+        require(isinstance(gaps, list) and len(gaps) + 1 == len(requests)
+                and all(integer(g, maximum=headroom) for g in gaps), 'invalid think times')
+        by_id[sid] = session
+    require(session_id in by_id, 'session ID not present in plan')
+    return by_id[session_id]
+
+
+class Once(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error('duplicate argument: ' + option_string)
+        setattr(namespace, self.dest, values)
+
+
+def main():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    for arg in ('plan', 'session-id', 'peer', 'server-name', 'tls-ca', 'events', 'bind-address'):
+        parser.add_argument('--' + arg, action=Once, required=arg != 'bind-address')
+    args = parser.parse_args()
+    try:
+        with open(args.plan, encoding='utf-8') as source:
+            plan = json.load(source, object_pairs_hook=unique)
+        session = validate(plan, args.session_id, time.clock_gettime_ns(time.CLOCK_MONOTONIC))
+        peer = re.fullmatch(r'(?:\[([0-9a-fA-F:.]+)\]|([0-9.]+)):([0-9]{1,5})', args.peer)
+        require(peer, 'peer must be literal IPv4:port or [IPv6]:port')
+        ip = ipaddress.ip_address(peer[1] or peer[2])
+        port = int(peer[3])
+        require(not ip.is_unspecified and not ip.is_multicast and 0 < port <= 65535
+                and ip.version == (6 if peer[1] else 4), 'invalid peer')
+        bind = ipaddress.ip_address(args.bind_address or ('0.0.0.0' if ip.version == 4 else '::'))
+        require(ip.version == bind.version and '%' not in str(bind) and args.bind_address != '', 'invalid bind address')
+        dns = args.server_name
+        require(len(dns) <= 253 and not matches(r'[0-9.]+', dns) and all(
+            matches(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?', label) for label in dns.split('.')),
+            'invalid DNS certificate name')
+        # Keep the validated snapshot, not a reopened pathname or a potentially
+        # large command line. Python does not remain part of the delivery path.
+        plan.update(session=session, peer_ip=str(ip), peer_port=port, bind_ip=str(bind),
+                    server_name=dns, ca=args.tls_ca, events=args.events)
+        with tempfile.TemporaryFile() as config:
+            config.write(json.dumps(plan, ensure_ascii=True, allow_nan=False).encode('ascii'))
+            config.seek(0)
+            os.set_inheritable(config.fileno(), True)
+            os.execv(NATIVE, [NATIVE, '/proc/self/fd/{}'.format(config.fileno()), str(config.fileno())])
+    except (ValueError, OSError, RecursionError) as exc:
+        print('trp-mvfst-adapter: {}'.format(exc), file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

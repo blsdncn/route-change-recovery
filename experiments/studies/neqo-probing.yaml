@@ -1,0 +1,5 @@
+# Does packet size discovery explain how neqo behaves after a switch?
+rounds: 5
+runs:
+  - {route: [150, 20-150], change: none, sender: [neqo, neqo-no-discovery]}
+  - {route: [20-150, 150-20], change: ip-port, sender: [neqo, neqo-no-discovery]}

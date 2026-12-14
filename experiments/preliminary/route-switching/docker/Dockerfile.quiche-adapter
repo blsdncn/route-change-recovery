@@ -1,0 +1,39 @@
+# New campaign endpoint, not the legacy pilot wrapper. Build with repo-root context.
+# Linux/amd64 base manifests, resolved from the public Docker Hub registry.
+FROM rust:1.91.1-bookworm@sha256:8322627e69ba7780b54f39e9f4d3758c006a3ae0123ea01d63b91f0626169891 AS build
+
+# Keep aligned with clients/quiche-adapter/Cargo.toml and both locks.
+COPY clients/quiche-adapter/quiche-upstream.Cargo.lock /src/quiche-upstream.Cargo.lock
+COPY clients/quiche-adapter/Cargo.toml clients/quiche-adapter/Cargo.lock /src/adapter/
+COPY clients/quiche-adapter/src/ /src/adapter/src/
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates clang cmake git libclang-dev && rm -rf /var/lib/apt/lists/* \
+    && git init /src/quiche \
+    && git -C /src/quiche remote add origin https://github.com/cloudflare/quiche.git \
+    && git -C /src/quiche fetch --depth=1 origin 55886df3be579579207104c8e645825b6347a209 \
+    && git -C /src/quiche checkout --detach FETCH_HEAD \
+    && test "$(git -C /src/quiche rev-parse HEAD)" = 55886df3be579579207104c8e645825b6347a209 \
+    && cp /src/quiche-upstream.Cargo.lock /src/quiche/Cargo.lock \
+    && CARGO_TARGET_DIR=/build-target cargo build --release --locked -j 2 \
+        --manifest-path /src/quiche/Cargo.toml -p quiche_apps --bin quiche-server \
+    && CARGO_TARGET_DIR=/build-target cargo build --release --locked -j 2 \
+        --manifest-path /src/adapter/Cargo.toml \
+    && install -D /build-target/release/quiche-server /quiche-out/quiche-server \
+    && install -D /build-target/release/trp-quiche-adapter /quiche-out/trp-quiche-adapter \
+    && strip /quiche-out/quiche-server /quiche-out/trp-quiche-adapter \
+    && rm -rf /build-target /src /usr/local/cargo/registry /usr/local/cargo/git
+
+FROM debian:bookworm-slim@sha256:c67e92c8099ba22853ab4cfda7cfb494d253d6012ca82dee98ba8976772af018
+ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 RUST_LOG=info
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 openssl ca-certificates \
+    iproute2 iputils-ping ethtool tcpdump procps \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /quiche-out/quiche-server /quiche-out/trp-quiche-adapter /quiche/
+WORKDIR /opt/trp
+COPY trp/__init__.py trp/schema.py trp/storage.py trp/validation.py /opt/trp/trp/
+COPY tests/__init__.py tests/adapter_conformance.py tests/loopback_quiche.py /opt/trp/tests/
+RUN /quiche/trp-quiche-adapter --help >/dev/null && /quiche/quiche-server --help >/dev/null \
+    && python3 -m tests.loopback_quiche --help >/dev/null
+ENTRYPOINT []
+CMD ["/bin/bash"]

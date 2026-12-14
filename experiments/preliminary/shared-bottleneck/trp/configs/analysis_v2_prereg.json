@@ -1,0 +1,16 @@
+{
+  "analysis_v2": {
+    "source": "DECISIONS.md O47; docs/preregistration_20261120.md section 4. Kept out of design_v2.json so the campaign config hash is unaffected.",
+    "bulk_goodput_0_3s_margin_mbps": 1.0,
+    "bulk_cohort_max_gap_margin_ms": 25.0,
+    "pageload_extra_plt_margin_ms": {
+      "n0": 10.0,
+      "du": null,
+      "dd": null
+    },
+    "static_pageload_drift_margin_ms": {
+      "s20": 10.0,
+      "s150": 10.0
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# The main study: five senders, eight routes, and up to three address changes.
+# A list stands for every combination. ngtcp2 runs only when --sender names it.
+rounds: 5
+runs:
+  - route: [20, 36, 150]
+    change: none
+    sender: &senders [tcp, quic-go, neqo, picoquic-c4, ngtcp2]
+  - route: [20-20, 20-36, 36-20, 20-150, 150-20]
+    change: [none, port, ip-port]
+    sender: *senders

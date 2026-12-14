@@ -1,0 +1,8 @@
+# A switch between two separate 150 ms paths, so only the address can change.
+rounds: 5
+runs:
+  - route: 150
+    change: none
+    sender: &senders [tcp, quic-go-reset, neqo, neqo-no-discovery, picoquic-c4, picoquic-updated-cubic]
+  - {route: 150-150, change: [none, port, ip-port], sender: *senders}
+  - {route: 150-150, change: port, sender: quic-go-keep}

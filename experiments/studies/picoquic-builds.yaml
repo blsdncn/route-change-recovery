@@ -1,0 +1,8 @@
+# The original and the updated picoquic build, each with both controllers.
+rounds: 5
+runs:
+  - {route: 150, change: none, sender: picoquic-updated-cubic}
+  - {route: 20-150, change: port, sender: picoquic-updated-cubic}
+  - route: 20-150
+    change: ip-port
+    sender: [picoquic-cubic, picoquic-updated-cubic, picoquic-c4, picoquic-updated-c4]

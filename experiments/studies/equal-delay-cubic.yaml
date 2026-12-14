@@ -1,0 +1,5 @@
+# The equal delay switch again, for both picoquic builds with CUBIC.
+rounds: 5
+runs:
+  - {route: 150, change: none, sender: [picoquic-cubic, picoquic-updated-cubic]}
+  - {route: 150-150, change: [none, port, ip-port], sender: [picoquic-cubic, picoquic-updated-cubic]}

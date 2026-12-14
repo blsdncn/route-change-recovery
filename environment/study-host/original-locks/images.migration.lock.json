@@ -1,0 +1,14 @@
+{
+  "note": "MIG-E2E VPS build for migration-dev TCP only; not approved for formal use.",
+  "adapters": {
+    "tcp_tls": {
+      "tag": "trp-tcp:0fcd715cdb40",
+      "commit": "0fcd715cdb40f5826630c0bf8b8d814e883fb22a",
+      "dockerfile_path": "docker/Dockerfile.tcp-tls-adapter",
+      "platform": "linux/amd64",
+      "base": "ubuntu:24.04@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec",
+      "dockerfile_sha256": "055c90cd6e9731f76b943f2ac6578cc18e22407dfcb9d3d4d9b59cefa615a8a4",
+      "id": "sha256:e63cce0ac667dd7410c1ad2fa87d54fb41026c9957b32a33a047fb741c527241"
+    }
+  }
+}

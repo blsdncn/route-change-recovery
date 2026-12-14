@@ -1,0 +1,19 @@
+{
+  "adapters": {
+    "tcp_tls": {
+      "tag": "trp-tcp:2728d7027333",
+      "commit": "2728d7027333c1839e9be6bcf472f21ea88986b3",
+      "id": "sha256:1b4fe38b86343b73581381eb80e142e068d9dec67fd86860aeeba717a09d8f25"
+    },
+    "quiche": {
+      "tag": "trp-quiche:2728d7027333",
+      "commit": "2728d7027333c1839e9be6bcf472f21ea88986b3",
+      "id": "sha256:022959df18620260fdaba3eed9ea862311d58c89be4d79734031d814fa05a08e"
+    },
+    "mvfst": {
+      "tag": "trp-mvfst:2728d7027333",
+      "commit": "2728d7027333c1839e9be6bcf472f21ea88986b3",
+      "id": "sha256:340c36befc60bbd35cf5b9f573ab9babd3f1b0bd6d5e2f090a793997fddaeb72"
+    }
+  }
+}

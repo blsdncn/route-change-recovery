@@ -1,0 +1,114 @@
+# Every sender, defined once. A study names senders by these keys.
+#
+# implementation  Which program the pair of endpoints runs.
+# controller      Congestion controller of the server, the side that sends the file.
+# server_image    Key in environment/images.lock.json.
+# client_image    Key in environment/images.lock.json. Clients always use the unmodified image.
+# server, client  Shell command that starts a QUIC endpoint. TCP uses our nginx and client instead.
+# server_env      Extra environment variables for the server.
+# optional        A study that lists this sender skips it unless --sender names it.
+
+tcp:
+  implementation: tcp
+  controller: cubic
+  server_image: tcp
+  client_image: tcp
+
+quic-go:
+  implementation: quic-go
+  controller: newreno
+  server_image: quic-go
+  client_image: quic-go
+  server: cd /quic-go && exec ./run_endpoint.sh
+  client: cd /quic-go && exec ./run_endpoint.sh
+
+# The patched server can keep or reset its congestion window after a migration.
+quic-go-keep:
+  implementation: quic-go
+  controller: newreno
+  server_image: quic-go-patched
+  client_image: quic-go
+  server: cd /quic-go && exec ./run_endpoint.sh
+  client: cd /quic-go && exec ./run_endpoint.sh
+  server_env: {QUICGO_MIGRATION_KEEP_CC: "1"}
+
+quic-go-reset:
+  implementation: quic-go
+  controller: newreno
+  server_image: quic-go-patched
+  client_image: quic-go
+  server: cd /quic-go && exec ./run_endpoint.sh
+  client: cd /quic-go && exec ./run_endpoint.sh
+  server_env: {QUICGO_MIGRATION_KEEP_CC: "0"}
+
+neqo:
+  implementation: neqo
+  controller: cubic
+  server_image: neqo
+  client_image: neqo
+  server: cd / && exec /neqo/interop.sh
+  client: cd / && exec /neqo/interop.sh
+
+# Same image. The server script gets the flag that turns packet size discovery off.
+# The grep stops the download if the script ever changes and the edit misses.
+neqo-no-discovery:
+  implementation: neqo
+  controller: cubic
+  server_image: neqo
+  client_image: neqo
+  server: >-
+    cd / && sed '/-d .* -k /s/OPTIONS=(/OPTIONS=(--no-pmtud /' /neqo/interop.sh
+    > /tmp/interop-no-discovery.sh
+    && { grep -q -E '^[[:space:]]*OPTIONS=\(--no-pmtud .*-d .* -k ' /tmp/interop-no-discovery.sh
+    || { echo 'server edit failed: --no-pmtud missing from server OPTIONS' >&2; exit 1; }; }
+    && chmod +x /tmp/interop-no-discovery.sh && exec /tmp/interop-no-discovery.sh
+  client: cd / && exec /neqo/interop.sh
+
+picoquic-c4:
+  implementation: picoquic
+  controller: c4
+  server_image: picoquic
+  client_image: picoquic
+  server: cd / && exec ./run_endpoint.sh
+  client: cd / && exec ./run_endpoint.sh
+
+# Same image. The server script starts with CUBIC instead of C4.
+picoquic-cubic:
+  implementation: picoquic
+  controller: cubic
+  server_image: picoquic
+  client_image: picoquic
+  server: &picoquic_cubic_server >-
+    cd / && sed 's/-G c4/-G cubic/g' /run_endpoint.sh > /tmp/run_endpoint-cubic.sh
+    && { grep -q -E '^[[:space:]]*TEST_PARAMS=.*-V -0 -d 180000 -G cubic"' /tmp/run_endpoint-cubic.sh
+    && ! grep -q -- '-G c4' /tmp/run_endpoint-cubic.sh
+    || { echo 'server edit failed: server -G c4 not replaced with -G cubic' >&2; exit 1; }; }
+    && chmod +x /tmp/run_endpoint-cubic.sh && exec /tmp/run_endpoint-cubic.sh
+  client: cd / && exec ./run_endpoint.sh
+
+# The updated server is a later picoquic build.
+picoquic-updated-c4:
+  implementation: picoquic
+  controller: c4
+  server_image: picoquic-updated
+  client_image: picoquic
+  server: cd / && exec ./run_endpoint.sh
+  client: cd / && exec ./run_endpoint.sh
+
+picoquic-updated-cubic:
+  implementation: picoquic
+  controller: cubic
+  server_image: picoquic-updated
+  client_image: picoquic
+  server: *picoquic_cubic_server
+  client: cd / && exec ./run_endpoint.sh
+
+# Measured in the main study but left out of the paper. docs/methodology.md says why.
+ngtcp2:
+  implementation: ngtcp2
+  controller: bbr
+  server_image: ngtcp2
+  client_image: ngtcp2
+  server: cd / && exec ./run_endpoint.sh
+  client: cd / && exec ./run_endpoint.sh
+  optional: true

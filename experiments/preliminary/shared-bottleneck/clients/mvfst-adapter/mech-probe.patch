@@ -1,0 +1,14 @@
+--- a/quic/api/QuicTransportFunctions.cpp
++++ b/quic/api/QuicTransportFunctions.cpp
+@@ -838,6 +838,11 @@
+   MVVLOG(10) << nodeToString(conn.nodeType) << " sent packetNum=" << packetNum
+              << " in space=" << packetNumberSpace << " size=" << encodedSize
+              << " bodySize: " << encodedBodySize << " " << conn;
++  if (conn.qLogger && packetNumberSpace == PacketNumberSpace::AppData &&
++      (transmissionReason == PacketTransmissionReason::PtoProbe ||
++       isPtoRetransmission)) {
++    conn.qLogger->addTransportStateUpdate("trp_pto_packet:" + std::to_string(packetNum));
++  }
+   QLOG(conn, addPacket, packet, encodedSize);
+   FOLLY_SDT(quic, update_connection_num_frames, packet.frames.size());
+   for (auto& frame : packet.frames) {

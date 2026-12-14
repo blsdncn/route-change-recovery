@@ -1,0 +1,42 @@
+--- a/apps/src/bin/quiche-server.rs
++++ b/apps/src/bin/quiche-server.rs
+@@ -57,6 +57,9 @@
+ #[path = "../mech_qlog.rs"]
+ mod mech_qlog;
+
++#[path = "../server_counters.rs"]
++mod server_counters;
++
+ fn main() {
+     let mut buf = [0; MAX_BUF_SIZE];
+     let mut out = [0; MAX_BUF_SIZE];
+@@ -68,6 +71,7 @@
+     let docopt = docopt::Docopt::new(SERVER_USAGE).unwrap();
+     let conn_args = CommonArgs::with_docopt(&docopt);
+     let args = ServerArgs::with_docopt(&docopt);
++    let mut counters = server_counters::Counters::open().expect("open QUIC counters");
+
+     // Setup the event loop.
+     let mut poll = mio::Poll::new().unwrap();
+@@ -189,7 +193,9 @@
+         let timeout = match continue_write {
+             true => Some(std::time::Duration::from_secs(0)),
+
+-            false => clients.values().filter_map(|c| c.conn.timeout()).min(),
++            false => clients.values().filter_map(|c| c.conn.timeout())
++                .chain(counters.as_ref().filter(|_| !clients.is_empty()).map(|c| c.timeout()))
++                .min(),
+         };
+
+         let mut poll_res = poll.poll(&mut events, timeout);
+@@ -623,6 +629,10 @@
+             }
+         }
+
++        if let Some(counters) = &mut counters {
++            counters.sample(clients.values().map(|c| &c.conn)).expect("write QUIC counters");
++        }
++
+         // Garbage collect closed connections.
+         clients.retain(|_, ref mut c| {
+             trace!("Collecting garbage");

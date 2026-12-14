@@ -1,0 +1,6 @@
+# The updated picoquic build with C4.
+rounds: 5
+runs:
+  - {route: 20, change: none, sender: [picoquic-cubic, picoquic-updated-c4]}
+  - {route: [150, 20-150], change: none, sender: picoquic-updated-c4}
+  - {route: 20-150, change: [port, ip-port], sender: picoquic-updated-c4}

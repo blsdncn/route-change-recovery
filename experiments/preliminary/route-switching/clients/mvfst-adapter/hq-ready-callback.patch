@@ -1,0 +1,18 @@
+--- a/proxygen/httpserver/samples/hq/HQServer.cpp
++++ b/proxygen/httpserver/samples/hq/HQServer.cpp
+@@ -83,7 +83,4 @@
+  private:
+-  // The owning session. NOTE: this must be a plain pointer to
+-  // avoid circular references
+-  proxygen::HQSession* session_{nullptr};
+   // Provider of HTTPTransactionHandler, owned by HQServerTransportFactory
+   const HTTPTransactionHandlerProvider& httpTransactionHandlerProvider_;
+   std::function<void(HQSession*)> onTransportReadyFn_;
+@@ -101,5 +98,5 @@
+-void HQSessionController::onTransportReady(HTTPSessionBase* /*session*/) {
++void HQSessionController::onTransportReady(HTTPSessionBase* session) {
+   if (onTransportReadyFn_) {
+-    onTransportReadyFn_(session_);
++    onTransportReadyFn_(static_cast<HQSession*>(session));
+   }
+ }

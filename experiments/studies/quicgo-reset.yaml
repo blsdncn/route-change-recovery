@@ -1,0 +1,5 @@
+# Does quic-go recover faster when it resets or keeps its congestion window?
+rounds: 5
+runs:
+  - {route: [20, 150, 20-20, 20-150], change: none, sender: quic-go-reset}
+  - {route: [20-20, 20-150], change: port, sender: [quic-go-reset, quic-go-keep]}

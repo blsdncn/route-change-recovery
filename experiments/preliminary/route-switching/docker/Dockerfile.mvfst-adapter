@@ -1,0 +1,23 @@
+# Phase 2 endpoint (linux/amd64). Use the exact commit's repo root as context.
+# The pinned interop image ships only runtime binaries, not a usable build tree.
+FROM mcr.microsoft.com/devcontainers/cpp:3.0.10-noble@sha256:3022cab606eb56b8ee8e6882c0bf6b2379399ae71bac89e0c74f596d666cf32a AS build
+USER root
+COPY clients/mvfst-adapter/ /trp-source/
+RUN bash /trp-source/build-image.sh
+
+FROM ubuntu:24.04@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec
+COPY --from=build /trp-runtime/ /
+ENV LD_LIBRARY_PATH=/opt/trp/lib PYTHONDONTWRITEBYTECODE=1
+# Only the shared assertion/fixture modules and their schema are needed.
+WORKDIR /opt/trp
+COPY tests/__init__.py tests/adapter_conformance.py tests/loopback_quiche.py tests/loopback_mvfst.py ./tests/
+COPY trp/ ./trp/
+RUN export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get install -y --no-install-recommends \
+    iproute2 iputils-ping ethtool tcpdump procps \
+    && rm -rf /var/lib/apt/lists/*
+RUN trp-mvfst-adapter --help >/dev/null && trp-mvfst-server --help >/dev/null \
+    && openssl version && python3 -m tests.loopback_mvfst --help >/dev/null \
+    && ip -V >/dev/null && ss -V >/dev/null && ethtool --version >/dev/null
+# Run as container root: the run dir is 0750 root-owned, and the other stacks run as root.
+ENTRYPOINT []
+CMD ["/bin/bash"]

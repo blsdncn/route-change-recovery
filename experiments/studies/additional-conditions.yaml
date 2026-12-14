@@ -1,0 +1,6 @@
+# Conditions the earlier studies left out.
+rounds: 5
+runs:
+  - {route: 20-150, change: ip-port, sender: [quic-go-keep, quic-go-reset]}
+  - {route: [20, 20-150], change: none, sender: [neqo-no-discovery, picoquic-updated-cubic]}
+  - {route: 20-150, change: port, sender: [neqo-no-discovery, picoquic-updated-cubic, picoquic-cubic]}

@@ -1,0 +1,7 @@
+# Used unless you pass POLICY=paper. A timing stall is recorded as a warning and the download is kept.
+# Wrong routes, corrupt files, broken captures, unverified images and unclean teardown always fail.
+stalls: warn            # warn or retry
+stall_threshold_ms: 5   # a timer that wakes up later than this counts as a stall
+capture_start_pause_ms: 20  # a stall up to this long is allowed while a capture starts, before the switch
+stall_retries: 0
+other_retries: 2        # retries for any other failure

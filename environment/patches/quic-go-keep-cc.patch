@@ -1,0 +1,88 @@
+diff --git a/internal/ackhandler/sent_packet_handler.go b/internal/ackhandler/sent_packet_handler.go
+index e0adf0ef..81c71061 100644
+--- a/internal/ackhandler/sent_packet_handler.go
++++ b/internal/ackhandler/sent_packet_handler.go
+@@ -3,6 +3,7 @@ package ackhandler
+ import (
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"time"
+ 
+ 	"github.com/quic-go/quic-go/internal/congestion"
+@@ -1251,7 +1252,11 @@ func (h *sentPacketHandler) ResetForRetry(now monotime.Time) {
+ func (h *sentPacketHandler) MigratedPath(now monotime.Time, initialMaxDatagramSize protocol.ByteCount) {
+ 	// Packets sent on the old path are expected to have arrived within 3 PTOs of the old path.
+ 	oldPathDrainTime := now.Add(3 * h.rttStats.PTO(true))
+-	h.rttStats.ResetForPathMigration()
++	// E1 compares migration recovery with and without a fresh sender and RTT estimate.
++	keepCC := os.Getenv("QUICGO_MIGRATION_KEEP_CC") == "1"
++	if !keepCC {
++		h.rttStats.ResetForPathMigration()
++	}
+ 	h.lastMetrics = qlog.MetricsUpdated{}
+ 	h.packetThresholdDisabled = false
+ 	h.timeThresholdEighths = defaultTimeThresholdEighths
+@@ -1272,7 +1277,11 @@ func (h *sentPacketHandler) MigratedPath(now monotime.Time, initialMaxDatagramSi
+ 	for pn := range h.hist.PathProbes() {
+ 		h.hist.RemovePathProbe(pn)
+ 	}
+-	h.congestion = congestion.NewRenoSender(h.rttStats, initialMaxDatagramSize, h.qlogger)
++	if keepCC {
++		h.congestion.SetMaxDatagramSize(initialMaxDatagramSize)
++	} else {
++		h.congestion = congestion.NewRenoSender(h.rttStats, initialMaxDatagramSize, h.qlogger)
++	}
+ 	h.connStats.CongestionWindow.Store(uint64(h.congestion.GetCongestionWindow()))
+ 	if h.ecnTracker != nil {
+ 		h.ecnTracker.MigratedPath(oldPathDrainTime)
+diff --git a/internal/ackhandler/sent_packet_handler_test.go b/internal/ackhandler/sent_packet_handler_test.go
+index 27351be1..d15e6117 100644
+--- a/internal/ackhandler/sent_packet_handler_test.go
++++ b/internal/ackhandler/sent_packet_handler_test.go
+@@ -1652,6 +1652,45 @@ func TestSentPacketHandlerECN(t *testing.T) {
+ 	sph.MigratedPath(now, 1200)
+ }
+ 
++func TestMigratedPathKeepCC(t *testing.T) {
++	for _, arm := range []struct {
++		name, env string
++		cwnd      protocol.ByteCount
++		rtt       time.Duration
++	}{
++		{"reset", "0", 32 * 1200, utils.DefaultInitialRTT},
++		{"keep", "1", 32 * 1400, 20 * time.Millisecond},
++	} {
++		t.Run(arm.name, func(t *testing.T) {
++			t.Setenv("QUICGO_MIGRATION_KEEP_CC", arm.env)
++			rtt := utils.NewRTTStats()
++			rtt.UpdateRTT(20*time.Millisecond, 0)
++			stats := &utils.ConnectionStats{}
++			h := NewSentPacketHandler(0, 1400, rtt, stats, true, false, nil,
++				protocol.PerspectiveServer, nil, utils.DefaultLogger).(*sentPacketHandler)
++			now := monotime.Now()
++			h.DropPackets(protocol.EncryptionInitial, now)
++			h.DropPackets(protocol.EncryptionHandshake, now)
++
++			var packets packetTracker
++			pn := h.PopPacketNumber(protocol.PacketNumberSpaceAppData)
++			h.SentPacket(now, pn, protocol.InvalidPacketNumber, nil, []Frame{packets.NewPingFrame(pn)},
++				protocol.Encryption1RTT, protocol.ECNNon, 1400, false, false)
++			require.False(t, h.GetLossDetectionTimeout().IsZero())
++
++			sender := h.congestion
++			h.MigratedPath(now.Add(time.Millisecond), 1200)
++			require.Equal(t, arm.cwnd, h.congestion.GetCongestionWindow())
++			require.Equal(t, uint64(arm.cwnd), stats.CongestionWindow.Load())
++			require.Equal(t, arm.rtt, rtt.SmoothedRTT())
++			require.Equal(t, arm.env == "1", h.congestion == sender)
++			require.Equal(t, []protocol.PacketNumber{pn}, packets.Lost)
++			require.Zero(t, h.getBytesInFlight())
++			require.True(t, h.GetLossDetectionTimeout().IsZero())
++		})
++	}
++}
++
+ func TestSentPacketHandlerPathProbe(t *testing.T) {
+ 	const rtt = 10 * time.Millisecond // RTT of the original path
+ 	rttStats := utils.NewRTTStats()

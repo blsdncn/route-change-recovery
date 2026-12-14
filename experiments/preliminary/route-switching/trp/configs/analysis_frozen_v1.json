@@ -1,0 +1,135 @@
+{
+  "analysis_config_version": 1,
+  "analysis_config_id": "gate-b-frozen-v1",
+  "status": "FROZEN",
+  "note": "FROZEN (Gate B, 2026-11-19). Changing any value requires a new analysis_config_id; outputs record the config SHA-256.",
+  "pilot_timing": {
+    "status": "FROZEN",
+    "setup_allowance_ns": 20000000000,
+    "setup_rationale": "Budget for launch, fabric and server setup before workload time zero; LIVE-3 fabric setup alone took about 8.2 s.",
+    "transition_delay_ns": 3000000000,
+    "transition_rationale": "Keep the full 2 s pre-window with 1 s of margin after the readiness witness.",
+    "bulk_workload": "2 x 12 MB, 30 s observation, 29 s request timeout: both flows stay active through readiness + delay + the 4 s static-B reference at 20 Mbit/s and finish at 10 Mbit/s."
+  },
+  "parameters": {
+    "update_epoch_field": {
+      "value": "control_start_offset_ns", "status": "FROZEN", "unit": "summary.update field",
+      "choices": ["requested_offset_ns", "control_start_offset_ns", "observed_transition_start_offset_ns"],
+      "rationale": "First dataplane-affecting action the runner records for every included update; observed bounds are optional and command return is not an outage measurement."
+    },
+    "control_epoch_field": {
+      "value": "pseudo_event_offset_ns", "status": "FROZEN", "unit": "summary.update field",
+      "choices": ["pseudo_event_offset_ns"],
+      "rationale": "Controls apply the same readiness-relative rule as updates (spec 6.6), so their pseudo-event is the matching alignment epoch."
+    },
+    "estimate_purposes": {
+      "value": ["collection"], "status": "FROZEN", "unit": "summary.purpose values",
+      "rationale": "Spec 6.8: qualification data stay out of primary estimates unless inclusion was decided before seeing comparative outcomes."
+    },
+    "require_health_pass": {
+      "value": true, "status": "FROZEN", "unit": "boolean",
+      "rationale": "Included runs need health 'pass', not 'not_checked'."
+    },
+    "bin_width_ns": {
+      "value": 100000000, "status": "FROZEN", "unit": "ns",
+      "rationale": "Adapter contract: progress is aggregated at <=25 ms, so >=100 ms bins hold at least four progress intervals."
+    },
+    "smoothing_bins": {
+      "value": 5, "status": "FROZEN", "unit": "bins (leading mean over bins [k, k+m), never before the epoch)",
+      "rationale": "500 ms mean damps per-bin burstiness; a full leading window dates band entry to the start of the window, not when delivery resumes. A trailing one may keep an empty bin in the mean for 400 ms more."
+    },
+    "pre_window_ns": {
+      "value": [-2000000000, 0], "status": "FROZEN", "unit": "ns relative to epoch, half-open",
+      "rationale": "Two seconds of path-A operating level for dip context, after readiness on a cohort expected to be intact."
+    },
+    "transition_window_ns": {
+      "value": [0, 1000000000], "status": "FROZEN", "unit": "ns relative to epoch, half-open",
+      "rationale": "Covers the candidate ~120 ms interruption plus several RTTs of loss recovery; used for dip, stall, telemetry and sparse event exposure."
+    },
+    "reference_window_ns": {
+      "value": [0, 4000000000], "status": "FROZEN", "unit": "ns relative to the static-B pseudo-event, half-open",
+      "rationale": "Destination operating level measured in the same relative time frame and active-flow regime; 4 s avoids the early drain in LIVE-7 quiche higher-RTT static B."
+    },
+    "reference_source": {
+      "value": "matched_block_static_b", "status": "FROZEN", "unit": "enum",
+      "choices": ["matched_block_static_b"],
+      "rationale": "Spec 7.3: recovery target is destination-relative; same-block pairing limits time-order drift. No fallback: a missing reference stays missing."
+    },
+    "settling_tolerance_fraction": {
+      "value": 0.20, "status": "FROZEN", "unit": "fraction of reference (symmetric band)",
+      "rationale": "+/-20% is the smallest candidate covering at least 95% of intact-cohort smoothed bins in each assessable LIVE-6/7 bulk static run."
+    },
+    "settling_hold_ns": {
+      "value": 1000000000, "status": "FROZEN", "unit": "ns",
+      "rationale": "Spec 7.3 forbids single-bin crossings; one second (10 bins) of continuous in-band smoothed goodput is required."
+    },
+    "min_post_observation_ns": {
+      "value": 3000000000, "status": "FROZEN", "unit": "ns after epoch",
+      "rationale": "Settling is assessed only when at least 3 s of intact-cohort observation follow the epoch; otherwise the run is 'insufficient_post_observation', not censored-at-zero."
+    },
+    "drain_min_active_fraction": {
+      "value": 1.0, "status": "FROZEN", "unit": "fraction of planned cohort",
+      "rationale": "Once any flow finishes, aggregate goodput reflects a smaller cohort than the reference; the settling horizon ends at the first drop below this fraction (natural drain)."
+    },
+    "stall_definition": {
+      "value": "consecutive_zero_application_delivery_bins", "status": "FROZEN", "unit": "enum",
+      "choices": ["consecutive_zero_application_delivery_bins"],
+      "rationale": "Longest run of bins in the transition window with no application bytes delivered across the cohort; resolution is one bin."
+    },
+    "shortfall_window_ns": {
+      "value": [0, 3000000000], "status": "FROZEN", "unit": "ns relative to epoch, half-open",
+      "rationale": "Signed net delivered-byte deficit against the static-B level (negative = excess); a positive-part integral also counts per-bin burstiness (1-6 Mbit in LIVE-5 static runs). Suppressed when the cohort drains or the window is not fully observed."
+    },
+    "bulk_primary_outcome": {
+      "value": "cohort_makespan_s", "status": "FROZEN", "unit": "enum",
+      "choices": ["cohort_makespan_s", "mean_fct_s"],
+      "rationale": "Spec 7.3 recommends one primary bulk comparison; makespan (first actual start to last successful completion) captures the slowest flow."
+    },
+    "sparse_warmup_request_indices": {
+      "value": [0], "status": "FROZEN", "unit": "request_index list",
+      "rationale": "Adapter contract: request 0 is the validated warm-up, retained but excluded from steady-state latency."
+    },
+    "sparse_event_window_ns": {
+      "value": [0, 1000000000], "status": "FROZEN", "unit": "ns relative to epoch, half-open",
+      "rationale": "Requests starting here are 'started_in_event_window'; matches the bulk transition window."
+    },
+    "sparse_post_window_ns": {
+      "value": [1000000000, 3000000000], "status": "FROZEN", "unit": "ns relative to epoch, half-open",
+      "rationale": "Predefined post-transition window for the fourth exposure category (spec 6.6)."
+    },
+    "sparse_primary_outcome": {
+      "value": "transition_window_mean_latency_ms", "status": "FROZEN", "unit": "enum",
+      "choices": ["transition_window_mean_latency_ms", "whole_run_mean_latency_ms"],
+      "rationale": "Spec 7.4 recommended emphasis: mean successful latency of steady requests active at the epoch or started in the event window."
+    },
+    "sparse_min_requests_for_p95": {
+      "value": 20, "status": "FROZEN", "unit": "successful steady requests per run",
+      "rationale": "Below 20 samples a per-run p95 is an order statistic near the maximum; report null with the support count instead."
+    },
+    "bootstrap_resamples": {
+      "value": 2000, "status": "FROZEN", "unit": "count",
+      "rationale": "Percentile-interval Monte Carlo error is small relative to between-block variability at this count."
+    },
+    "bootstrap_seed": {
+      "value": 20261117, "status": "FROZEN", "unit": "integer",
+      "rationale": "Fixed seed makes intervals reproducible from preserved inputs."
+    },
+    "ci_level": {
+      "value": 0.95, "status": "FROZEN", "unit": "fraction",
+      "rationale": "Conventional two-sided percentile interval; disclosed as unreliable at small block counts."
+    },
+    "min_blocks_for_interval": {
+      "value": 5, "status": "FROZEN", "unit": "blocks with a value",
+      "rationale": "Below five blocks report the estimate with a null interval and the reason; even at five blocks uncertainty is fragile."
+    },
+    "resampling_unit": {
+      "value": "block", "status": "FROZEN", "unit": "enum",
+      "choices": ["block"],
+      "rationale": "Spec 7.6: the independent unit is the run or matched run block; requests and flows are never resampled."
+    },
+    "contrast_estimands": {
+      "value": ["mean_paired_difference", "ratio_of_means"], "status": "FROZEN", "unit": "enum list",
+      "rationale": "Absolute paired difference in original units plus a ratio of block-paired means (not a mean of per-block ratios), per spec 7.6."
+    }
+  }
+}

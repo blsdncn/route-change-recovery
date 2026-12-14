@@ -1,0 +1,9 @@
+{
+  "tag": "trp-quicgo-e1:098776f-keep-cc",
+  "id": "sha256:f497208fcf1d20ea3f91f5b38753cf0d5e4f46099332ad847ccc1801f7810384",
+  "base": "martenseemann/quic-go-interop@sha256:84082175f7a42048267a65ac6279bde54aebfba82ca22faedac783703e747041",
+  "platform": "linux/amd64",
+  "commit": "098776f6acce57190f41178fa488ea3c14110595",
+  "go_version": "go1.27.0",
+  "server_sha256": "5be1bab339a8d0a8c4abd3c225e005a75d5dd12919062eaa7b3230d8e8930b04"
+}

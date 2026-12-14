@@ -1,0 +1,14 @@
+# Every route, defined once. Numbers are round trip times in milliseconds.
+# A route with only "before" never switches. Every other route switches once,
+# between two separate paths, even when both have the same round trip time.
+# All paths run at 20 Mbit/s with a queue that holds 20 ms of data.
+
+20: {before: 20}
+36: {before: 36}
+150: {before: 150}
+20-20: {before: 20, after: 20}
+20-36: {before: 20, after: 36}
+36-20: {before: 36, after: 20}
+20-150: {before: 20, after: 150}
+150-20: {before: 150, after: 20}
+150-150: {before: 150, after: 150}

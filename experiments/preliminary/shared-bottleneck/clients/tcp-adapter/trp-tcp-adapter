@@ -1,0 +1,739 @@
+#!/usr/bin/env python3
+"""Run one persistent HTTP/2 connection and emit its v1 workload events."""
+import hashlib
+import os
+from pathlib import Path
+import re
+import sys
+import traceback
+import uuid
+
+# Preserve this relative layout in the endpoint image so the worker uses the
+# same validation primitives/encoding as the host, regardless of launch CWD.
+_here = Path(__file__).resolve().parent
+sys.path[:0] = [str(_here), str(_here.parents[1])]
+try:
+    from h2.config import H2Configuration
+    from h2.connection import H2Connection
+    from h2.errors import ErrorCodes
+    from h2 import events
+    from h2.exceptions import H2Error, TooManyStreamsError
+    from h2.settings import SettingCodes
+    from trp.storage import encode
+    from plan import load_plan, monotonic_ns, parse_args
+    from wire import Outcome, Wire, tls_context
+except ImportError as err:
+    print('trp-tcp-adapter: {}'.format(err), file=sys.stderr)
+    sys.exit(2)
+
+HTTP_VERSION = 'HTTP/2'
+RECEIVE_WINDOW = 8 * 1024 * 1024
+STREAM_EVENTS = (events.ResponseReceived, events.InformationalResponseReceived, events.TrailersReceived,
+                 events.DataReceived, events.StreamEnded, events.StreamReset)
+
+
+class EventLog:
+    def __init__(self, stream, identity):
+        self.stream = stream
+        self.identity = identity
+        self.seq = 0
+
+    def emit(self, kind, at, data, **extensions):
+        row = dict(self.identity, record_type='event', seq=self.seq, kind=kind,
+                   event_offset_ns=at, data=data, extensions=extensions)
+        self.stream.write(encode(row) + '\n')
+        self.stream.flush()
+        self.seq += 1
+
+
+class Request:
+    def __init__(self, index, obj, scheduled, eligible, think,
+                 page_id=None, wave=None, object_id=None, obj_type=None):
+        self.index = index
+        self.id = 'r{}'.format(index)
+        self.obj = obj
+        self.scheduled = scheduled
+        self.eligible = eligible
+        self.think = think
+        self.page_id = page_id
+        self.wave = wave
+        self.object_id = object_id
+        self.obj_type = obj_type
+        self.actual = self.stream_id = self.http_status = self.identity_encoding = None
+        self.first = self.last = self.last_report = None
+        self.total = self.reported = 0
+        self.hash = hashlib.sha256()
+
+    def response_headers(self, headers):
+        status = [value for name, value in headers if name == b':status']
+        if len(status) != 1 or not re.fullmatch(rb'[2-5][0-9]{2}', status[0]):
+            return False
+        self.http_status = int(status[0])
+        self.identity_encoding = all(value.strip(b' \t').lower() == b'identity'
+                                     for name, value in headers if name == b'content-encoding')
+        return True
+
+    def validate(self):
+        if self.http_status != 200:
+            return 'response_http_status'
+        if not self.identity_encoding:
+            return 'response_content_encoding'
+        if self.total != self.obj['bytes']:
+            return 'response_size_mismatch'
+        if self.hash.hexdigest() != self.obj['sha256']:
+            return 'response_sha256_mismatch'
+        return None
+
+
+class Worker:
+    def __init__(self, args, plan, session, log):
+        self.args = args
+        self.plan = plan
+        self.session_id = session['session_id']
+        self.log = log
+        self.stop = plan['observation_end_offset_ns']
+        self.connect_timeout = plan['connect_timeout_ns']
+        self.request_timeout = plan['request_timeout_ns']
+        self.interval = plan['progress_interval_ns']
+        self.objects = [plan['objects'][obj] for obj in session['requests']]
+        self.gaps = session['think_times_ns']
+        self.scheduled = plan['start_offset_ns'] + session['phase_ns']
+        self.flow_id = 'f0' if plan['workload'] == 'bulk' else None
+        self.expected_total = sum(obj['bytes'] for obj in self.objects)
+        self.connect_at = self.established = self.eligible = None
+        self.first = self.last = self.active = None
+        self.total = self.index = 0
+        self.ready = False
+        # Assigned to this single socket attempt, never to a logical HTTP pool.
+        self.connection_id = 'tcp-' + uuid.uuid4().hex
+        self.wire = Wire(self.tick, self.wakeup)
+        self.h2 = H2Connection(config=H2Configuration(client_side=True, header_encoding=None))
+
+    def now(self):
+        return monotonic_ns() - self.plan['monotonic_origin_ns']
+
+    def lifecycle(self, scheduled, eligible, actual, first, last, total, expected, timeout, end):
+        return dict(session_id=self.session_id, connection_id=self.connection_id,
+                    http_version=HTTP_VERSION if self.established is not None else None,
+                    scheduled_start_offset_ns=scheduled, eligible_start_offset_ns=eligible,
+                    actual_start_offset_ns=actual, connection_ready_offset_ns=self.established,
+                    first_byte_offset_ns=first, last_byte_offset_ns=last,
+                    end_offset_ns=end.at if end is not None and end.status != 'not_started' else None,
+                    app_delivered_bytes=total, expected_bytes=expected, timeout_ns=timeout,
+                    status='active' if end is None else end.status, error=end.reason if end is not None else None)
+
+    def session_event(self, at, end=None, **extensions):
+        self.log.emit('session', at, self.lifecycle(self.scheduled, None, self.connect_at, self.first,
+                                                  self.last, self.total, self.expected_total,
+                                                  self.connect_timeout, end), **extensions)
+
+    def request(self, index, eligible):
+        return Request(index, self.objects[index], self.scheduled if index == 0 else None,
+                       eligible, self.gaps[index - 1] if index else None)
+
+    def request_event(self, req, at, end=None):
+        started = req.actual is not None
+        data = self.lifecycle(req.scheduled, req.eligible, req.actual, req.first, req.last,
+                              req.total if started else None, req.obj['bytes'], self.request_timeout, end)
+        data['flow_id'] = self.flow_id
+        if self.flow_id is not None:
+            self.log.emit('flow', at, data)
+        data.update(request_index=req.index, request_id=req.id, think_time_ns=req.think, http_status=req.http_status)
+        extensions = dict(stream_id=req.stream_id)
+        if end is not None:
+            extensions['body_sha256'] = req.hash.hexdigest() if started else None
+        self.log.emit('request', at, data, **extensions)
+
+    def progress_due(self):
+        req = self.active
+        if req is not None and req.total != req.reported:
+            return req.first if req.last_report is None else req.last_report + self.interval
+        return None
+
+    def progress(self, at, force=False):
+        due = self.progress_due()
+        if due is not None and (force or at >= due):
+            req = self.active
+            self.log.emit('progress', req.last, dict(session_id=self.session_id, flow_id=self.flow_id,
+                                                     request_id=req.id, basis='application_delivered',
+                                                     cumulative_bytes=req.total))
+            req.reported = req.total
+            req.last_report = at
+
+    def deadline(self):
+        if self.established is None:
+            at = self.connect_at + self.connect_timeout
+            if at <= self.stop:
+                return at, 'timeout', 'connection_setup_deadline'
+        elif self.active is not None:
+            at = self.active.actual + self.request_timeout
+            if at <= self.stop:
+                return at, 'timeout', 'request_deadline'
+        return self.stop, 'censored', 'observation_horizon'
+
+    def wakeup(self):
+        deadline = self.deadline()[0]
+        due = self.progress_due()
+        return deadline if due is None else min(deadline, due)
+
+    def check_time(self):
+        now = self.now()
+        at, status, reason = self.deadline()
+        if now >= at:
+            raise Outcome(at, status, reason)
+        return now
+
+    def tick(self):
+        now = self.check_time()
+        self.progress(now)
+        return self.check_time()
+
+    def dispatch(self):
+        req = self.request(self.index, self.eligible)
+        headers = [(b':method', b'GET'), (b':scheme', b'https'), (b':authority', self.args.authority.encode('ascii')),
+                   (b':path', req.obj['path'].encode('ascii')), (b'accept-encoding', b'identity')]
+        at = self.tick()
+        try:
+            req.stream_id = self.h2.get_next_available_stream_id()
+            self.h2.send_headers(req.stream_id, headers, end_stream=True)
+        except H2Error as err:
+            reason = 'h2_peer_concurrency_limit' if isinstance(err, TooManyStreamsError) else 'h2_dispatch_rejected'
+            end = Outcome(at, 'error', '{}: {}'.format(reason, err), code=2)
+            self.request_event(req, at, end)
+            self.index += 1
+            self.eligible = None
+            raise end from err
+        # As with quiche send_request, stamp entry to nonblocking admission
+        # only if accepted; TLS writes (and possible backpressure) follow.
+        req.actual = at
+        self.active = req
+        self.eligible = None
+        self.request_event(req, at)
+        self.wire.send(self.h2.data_to_send())
+
+    def body(self, at, body):
+        req = self.active
+        if req.first is None:
+            req.first = at
+        req.last = at
+        req.total += len(body)
+        req.hash.update(body)
+        if self.first is None:
+            self.first = at
+        self.last = at
+        self.total += len(body)
+        self.progress(at)
+        if self.flow_id is not None and not self.ready and req.http_status == 200 and req.identity_encoding:
+            self.ready = True
+            self.session_event(at)
+
+    def completed(self):
+        req = self.active
+        reason = req.validate()
+        at = self.tick()
+        if reason:
+            raise Outcome(at, 'error', reason)
+        end = Outcome(at, 'ok')
+        self.progress(at, force=True)
+        self.request_event(req, at, end)
+        self.active = None
+        self.index += 1
+        if self.index == len(self.objects):
+            return end
+        self.eligible = at + self.gaps[self.index - 1]
+        if not self.ready:
+            self.ready = True
+            self.session_event(at, next_eligible_start_offset_ns=self.eligible)
+        return None
+
+    def receive(self, until=None):
+        data = self.wire.recv(until)
+        at = self.tick()
+        if data is None:
+            return None
+        if not data:
+            raise Outcome(at, 'error', 'tcp_tls_peer_closed')
+        try:
+            incoming = self.h2.receive_data(data)
+        except H2Error as err:
+            raise Outcome(self.tick(), 'error', 'h2_receive: ' + str(err)) from err
+        for event in incoming:
+            at = self.tick()
+            if isinstance(event, events.ConnectionTerminated):
+                raise Outcome(at, 'error', 'h2_peer_goaway_no_reconnect: code={}, last_stream_id={}'.format(
+                    int(event.error_code), event.last_stream_id))
+            if isinstance(event, events.PushedStreamReceived):
+                raise Outcome(at, 'error', 'unexpected_h2_push')
+            if not isinstance(event, STREAM_EVENTS):
+                continue  # H2 connection control is already handled by hyper-h2.
+            req = self.active
+            if req is None or event.stream_id != req.stream_id:
+                raise Outcome(at, 'error', 'unexpected_h2_stream')
+            if isinstance(event, events.ResponseReceived):
+                if not req.response_headers(event.headers):
+                    raise Outcome(at, 'error', 'invalid_http_status')
+            elif isinstance(event, events.TrailersReceived):
+                if any(name == b'content-encoding' for name, _ in event.headers):
+                    raise Outcome(at, 'error', 'invalid_http_trailers')
+            elif isinstance(event, events.StreamReset):
+                raise Outcome(at, 'error', 'h2_request_reset: {}'.format(int(event.error_code)))
+            elif isinstance(event, events.DataReceived):
+                if req.http_status is None:
+                    raise Outcome(at, 'error', 'body_before_final_http_status')
+                if event.data:
+                    self.body(at, event.data)
+                self.h2.acknowledge_received_data(event.flow_controlled_length, event.stream_id)
+            elif isinstance(event, events.StreamEnded):
+                end = self.completed()
+                if end is not None:
+                    return end  # All finite work is complete; don't drive TLS shutdown.
+        self.wire.send(self.h2.data_to_send())
+        return None
+
+    def drive(self, context):
+        conn = self.wire.connect(self.args, context)
+        self.established = self.tick()
+        self.eligible = max(self.established, self.scheduled)
+        self.session_event(self.established, **conn)
+        self.h2.initiate_connection()
+        self.h2.update_settings({SettingCodes.ENABLE_PUSH: 0, SettingCodes.INITIAL_WINDOW_SIZE: RECEIVE_WINDOW})
+        self.h2.increment_flow_control_window(RECEIVE_WINDOW - 65535)
+        self.wire.send(self.h2.data_to_send())
+        while True:
+            now = self.tick()
+            if self.active is None:
+                if now < self.eligible:
+                    self.receive(until=self.eligible)
+                else:
+                    # Also check already-visible closure/control at dispatch time,
+                    # but don't impose a SETTINGS round-trip on a zero-gap request.
+                    self.receive(until=now)
+                    self.dispatch()
+            else:
+                end = self.receive()
+                if end is not None:
+                    return end
+
+    def run(self, context):
+        self.connect_at = self.now()
+        if self.connect_at >= self.stop:
+            raise ValueError('observation ended during adapter startup')
+        self.session_event(self.connect_at)
+        try:
+            end = self.drive(context)
+        except Outcome as outcome:
+            end = outcome
+        finally:
+            # No TLS shutdown wait, application retry, or measurement drain.
+            self.wire.close()
+        self.progress(end.at, force=True)
+        if self.active is not None:
+            self.request_event(self.active, end.at, end)
+            self.index += 1
+        unissued = Outcome(end.at, 'not_started', end.reason)
+        for index in range(self.index, len(self.objects)):
+            req = self.request(index, self.eligible if index == self.index else None)
+            self.request_event(req, end.at, unissued)
+        self.session_event(end.at, end)
+        if end.reason:
+            print('{}: {}'.format(self.session_id, end.reason), file=sys.stderr)
+        return end.code
+
+
+class PageloadWorker(Worker):
+    """Multiplexed HTTP/2 worker for the pageload workload (adapter_contract §4)."""
+
+    def __init__(self, args, plan, session, log):
+        super().__init__(args, plan, session, log)
+        self.pages = plan['pages']
+        self.object_timeout = plan['object_timeout_ns']
+        self.readiness_end_offset = plan['readiness_end_offset_ns']
+        self.horizon = self.stop
+        self.readiness = None
+        self.inflight = {}       # stream_id -> Request
+        self.closed_streams = set()
+        self.dispatched_oids = set()
+        self.terminal_oids = set()
+        self.req_index_by_oid = {oid: i for i, oid in enumerate(session['requests'])}
+        self.obj_meta = {}
+        for page in self.pages:
+            for wave in page['waves']:
+                for obj in wave['objects']:
+                    self.obj_meta[obj['object_id']] = (page['page_id'], wave['wave'], obj)
+        self.current_page = None
+        self.session_had_error = False
+
+    def stream_credit_left(self):
+        return max(0, int(self.h2.remote_settings.max_concurrent_streams) - len(self.inflight))
+
+    def _pageload_ext(self, req):
+        return dict(page_id=req.page_id, wave=req.wave, object_id=req.object_id, stream_id=req.stream_id)
+
+    def pageload_request_event(self, req, at, end=None, stream_credit_left=None):
+        started = req.actual is not None
+        data = self.lifecycle(req.scheduled, req.eligible, req.actual, req.first, req.last,
+                              req.total if started else None, req.obj['bytes'], self.object_timeout, end)
+        data['flow_id'] = None
+        data.update(request_index=req.index, request_id=req.id, think_time_ns=req.think, http_status=req.http_status)
+        extensions = self._pageload_ext(req)
+        if stream_credit_left is not None:
+            extensions['stream_credit_left'] = stream_credit_left
+        if end is not None:
+            extensions['body_sha256'] = req.hash.hexdigest() if started else None
+            self.terminal_oids.add(req.object_id)
+        self.log.emit('request', at, data, **extensions)
+
+    def pageload_progress(self, at, force=False, req=None):
+        targets = (req,) if req is not None else tuple(self.inflight.values())
+        for item in targets:
+            if item.total == item.reported:
+                continue
+            due = item.first if item.last_report is None else item.last_report + self.interval
+            if force or at >= due:
+                self.log.emit('progress', item.last, dict(
+                    session_id=self.session_id, flow_id=None, request_id=item.id,
+                    basis='application_delivered', cumulative_bytes=item.total),
+                    **self._pageload_ext(item))
+                item.reported = item.total
+                item.last_report = at
+
+    def progress_due(self):
+        soonest = None
+        for item in self.inflight.values():
+            if item.total != item.reported:
+                due = item.first if item.last_report is None else item.last_report + self.interval
+                if soonest is None or due < soonest:
+                    soonest = due
+        return soonest
+
+    def deadline(self):
+        if self.established is None:
+            at = self.connect_at + self.connect_timeout
+            if at <= self.horizon:
+                return at, 'timeout', 'connection_setup_deadline'
+        soonest = None
+        for item in self.inflight.values():
+            at = item.actual + self.object_timeout
+            if soonest is None or at < soonest:
+                soonest = at
+        if soonest is not None and soonest <= self.horizon:
+            return soonest, 'timeout', 'request_deadline'
+        return self.horizon, 'censored', 'observation_horizon'
+
+    def _expire_timed_out_requests(self, now):
+        # A page-load deadline cancels just this stream; sibling deadlines do not move.
+        expired = [item for item in self.inflight.values()
+                   if now >= item.actual + self.object_timeout and item.actual + self.object_timeout <= self.horizon]
+        for item in sorted(expired, key=lambda r: r.index):
+            at = item.actual + self.object_timeout
+            self._finish_request(item, Outcome(at, 'timeout', 'request_deadline'), reset_stream=True)
+
+    def check_time(self):
+        now = self.now()
+        if self.established is None:
+            at, status, reason = self.deadline()
+            if now >= at:
+                raise Outcome(at, status, reason)
+            return now
+        if now >= self.horizon:
+            raise Outcome(self.horizon, 'censored', 'observation_horizon')
+        self._expire_timed_out_requests(now)
+        return now
+
+    def tick(self):
+        now = self.check_time()
+        self.pageload_progress(now)
+        return self.check_time()
+
+    def _finish_request(self, req, end, reset_stream=False):
+        if req.stream_id in self.inflight:
+            del self.inflight[req.stream_id]
+        if req.stream_id is not None:
+            self.closed_streams.add(req.stream_id)
+            if reset_stream:
+                try:
+                    self.h2.reset_stream(req.stream_id, error_code=ErrorCodes.CANCEL)
+                    self.wire.send(self.h2.data_to_send())
+                except H2Error:
+                    pass
+        self.pageload_progress(end.at, force=True, req=req)
+        self.pageload_request_event(req, end.at, end)
+        cp = self.current_page
+        if cp is not None:
+            if end.status == 'ok':
+                cp['ok'] += 1
+                if req.wave == 'W0':
+                    cp['w0_end_at'] = end.at
+                elif req.wave == 'W1' and req.obj_type in cp['barrier_types']:
+                    cp['barrier_ok'] += 1
+                    cp['barrier_end_at'] = max(cp['barrier_end_at'] or 0, end.at)
+            else:
+                cp['had_error'] = True
+                self.session_had_error = True
+                if req.wave == 'W0':
+                    cp['w0_failed'] = True
+                elif req.wave == 'W1' and req.obj_type in cp['barrier_types']:
+                    cp['barrier_failed'] = True
+
+    def _dispatch_wave(self, page, wave, eligible_at, scheduled_at=None):
+        at = self.tick()
+        for obj in wave['objects']:
+            oid = obj['object_id']
+            idx = self.req_index_by_oid[oid]
+            req = Request(idx, obj, scheduled_at if wave['wave'] == 'W0' else None,
+                          eligible_at, 0 if idx > 0 else None,
+                          page_id=page['page_id'], wave=wave['wave'],
+                          object_id=oid, obj_type=obj['type'])
+            credit = self.stream_credit_left()
+            headers = [(b':method', b'GET'), (b':scheme', b'https'),
+                       (b':authority', self.args.authority.encode('ascii')),
+                       (b':path', obj['path'].encode('ascii')), (b'accept-encoding', b'identity')]
+            try:
+                req.stream_id = self.h2.get_next_available_stream_id()
+                self.h2.send_headers(req.stream_id, headers, end_stream=True)
+            except H2Error as err:
+                reason = 'h2_peer_concurrency_limit' if isinstance(err, TooManyStreamsError) else 'h2_dispatch_rejected'
+                end = Outcome(at, 'error', '{}: {}'.format(reason, err), code=2)
+                req.stream_id = None
+                self.dispatched_oids.add(oid)
+                self.pageload_request_event(req, at, end, stream_credit_left=credit)
+                raise end from err
+            req.actual = at
+            self.inflight[req.stream_id] = req
+            self.dispatched_oids.add(oid)
+            self.pageload_request_event(req, at, stream_credit_left=credit)
+        self.wire.send(self.h2.data_to_send())
+        return at
+
+    def _body_for(self, req, at, body):
+        if req.first is None:
+            req.first = at
+        req.last = at
+        req.total += len(body)
+        req.hash.update(body)
+        if self.first is None:
+            self.first = at
+        self.last = at
+        self.total += len(body)
+        self.pageload_progress(at, req=req)
+
+    def _receive_once(self, until=None):
+        data = self.wire.recv(until)
+        at = self.tick()
+        if data is None:
+            return
+        if not data:
+            raise Outcome(at, 'error', 'tcp_tls_peer_closed')
+        try:
+            incoming = self.h2.receive_data(data)
+        except H2Error as err:
+            raise Outcome(self.tick(), 'error', 'h2_receive: ' + str(err)) from err
+        for event in incoming:
+            at = self.tick()
+            if isinstance(event, events.ConnectionTerminated):
+                raise Outcome(at, 'error', 'h2_peer_goaway_no_reconnect: code={}, last_stream_id={}'.format(
+                    int(event.error_code), event.last_stream_id))
+            if isinstance(event, events.PushedStreamReceived):
+                raise Outcome(at, 'error', 'unexpected_h2_push')
+            if not isinstance(event, STREAM_EVENTS):
+                continue
+            req = self.inflight.get(event.stream_id)
+            if req is None:
+                if event.stream_id in self.closed_streams:
+                    if isinstance(event, events.DataReceived):
+                        self.h2.acknowledge_received_data(event.flow_controlled_length, event.stream_id)
+                    continue
+                raise Outcome(at, 'error', 'unexpected_h2_stream')
+            if isinstance(event, events.ResponseReceived):
+                if not req.response_headers(event.headers):
+                    self._finish_request(req, Outcome(at, 'error', 'invalid_http_status'), reset_stream=True)
+            elif isinstance(event, events.TrailersReceived):
+                if any(name == b'content-encoding' for name, _ in event.headers):
+                    self._finish_request(req, Outcome(at, 'error', 'invalid_http_trailers'), reset_stream=True)
+            elif isinstance(event, events.StreamReset):
+                self._finish_request(req, Outcome(at, 'error', 'h2_request_reset: {}'.format(int(event.error_code))))
+            elif isinstance(event, events.DataReceived):
+                if req.http_status is None:
+                    self._finish_request(req, Outcome(at, 'error', 'body_before_final_http_status'), reset_stream=True)
+                else:
+                    if event.data:
+                        self._body_for(req, at, event.data)
+                    self.h2.acknowledge_received_data(event.flow_controlled_length, event.stream_id)
+            elif isinstance(event, events.StreamEnded):
+                reason = req.validate()
+                if reason:
+                    self._finish_request(req, Outcome(at, 'error', reason))
+                else:
+                    self._finish_request(req, Outcome(at, 'ok'))
+        self.wire.send(self.h2.data_to_send())
+
+    def _emit_not_started_for_page(self, page, at, reason):
+        unissued = Outcome(at, 'not_started', reason)
+        for wave in page['waves']:
+            for obj in wave['objects']:
+                oid = obj['object_id']
+                if oid not in self.terminal_oids:
+                    idx = self.req_index_by_oid[oid]
+                    req = Request(idx, obj, None, None, 0 if idx > 0 else None,
+                                  page_id=page['page_id'], wave=wave['wave'],
+                                  object_id=oid, obj_type=obj['type'])
+                    self.pageload_request_event(req, at, unissued)
+
+    def _run_page(self, page, scheduled_ns, eligible_ns, late):
+        waves = page['waves']
+        w2_barrier = waves[2]['barrier']
+        barrier_types = set(w2_barrier['types'])
+        barrier_total = sum(1 for obj in waves[1]['objects'] if obj['type'] in barrier_types)
+        total_objects = sum(len(w['objects']) for w in waves)
+        at = self.tick()
+        self.log.emit('page_start', at, dict(
+            session_id=self.session_id, page_id=page['page_id'],
+            scheduled_start_offset_ns=scheduled_ns, actual_start_offset_ns=at, late=late))
+        cp = dict(
+            page=page, start_at=at, late=late, ok=0, total_objects=total_objects,
+            had_error=False, w1_dispatched=False, w2_dispatched=False,
+            w0_failed=False, w0_end_at=None,
+            barrier_types=barrier_types, barrier_total=barrier_total,
+            barrier_ok=0, barrier_failed=False, barrier_end_at=None,
+        )
+        self.current_page = cp
+        self._dispatch_wave(page, waves[0], eligible_at=eligible_ns, scheduled_at=scheduled_ns)
+        while self.inflight:
+            self._receive_once()
+            if cp['w0_end_at'] is not None and not cp['w1_dispatched'] and not cp['w0_failed']:
+                cp['w1_dispatched'] = True
+                self._dispatch_wave(page, waves[1], eligible_at=cp['w0_end_at'])
+            if (cp['w1_dispatched'] and not cp['w2_dispatched']
+                    and not cp['barrier_failed'] and cp['barrier_ok'] == cp['barrier_total']):
+                cp['w2_dispatched'] = True
+                self._dispatch_wave(page, waves[2], eligible_at=cp['barrier_end_at'])
+        end_at = self.tick()
+        if cp['had_error']:
+            self._emit_not_started_for_page(page, end_at, 'pageload_prerequisite_failed')
+        status = 'ok' if cp['ok'] == total_objects else 'error'
+        self.log.emit('page_end', end_at, dict(
+            session_id=self.session_id, page_id=page['page_id'],
+            actual_start_offset_ns=cp['start_at'], end_offset_ns=end_at,
+            late=late, status=status, completed_objects=cp['ok'], total_objects=total_objects))
+        self.current_page = None
+        return status, end_at
+
+    def drive(self, context):
+        conn = self.wire.connect(self.args, context)
+        self.established = self.tick()
+        self.eligible = max(self.established, self.scheduled)
+        self.session_event(self.established, **conn)
+        self.h2.initiate_connection()
+        self.h2.update_settings({SettingCodes.ENABLE_PUSH: 0, SettingCodes.INITIAL_WINDOW_SIZE: RECEIVE_WINDOW})
+        self.h2.increment_flow_control_window(RECEIVE_WINDOW - 65535)
+        self.wire.send(self.h2.data_to_send())
+
+        # Wait for P0 eligibility while watching for early peer frames/closure.
+        while True:
+            now = self.tick()
+            if now >= self.eligible:
+                self._receive_once(until=now)
+                break
+            self._receive_once(until=self.eligible)
+
+        # P0 warm-up page: its completion is the readiness milestone.
+        status, prev_end = self._run_page(self.pages[0], self.scheduled, self.eligible, late=False)
+        if status != 'ok':
+            raise Outcome(prev_end, 'error', 'pageload_readiness_failed')
+        self.readiness = prev_end
+        self.horizon = min(self.stop, self.readiness + self.readiness_end_offset)
+        self.ready = True
+        if len(self.pages) > 1:
+            p1_nominal = self.readiness + self.pages[1]['start_offset_ns']
+            self.session_event(prev_end, next_eligible_start_offset_ns=p1_nominal)
+        else:
+            self.session_event(prev_end)
+            return Outcome(prev_end, 'ok')
+
+        # Open-loop pages P1..Pk.
+        for page in self.pages[1:]:
+            nominal = self.readiness + page['start_offset_ns']
+            if nominal >= self.horizon:
+                while True:
+                    self._receive_once(until=self.horizon)
+            late = prev_end > nominal
+            eligible = max(nominal, prev_end)
+            while True:
+                now = self.tick()
+                if now >= eligible:
+                    self._receive_once(until=now)
+                    break
+                self._receive_once(until=eligible)
+            status, prev_end = self._run_page(page, nominal, eligible, late=late)
+
+        if self.session_had_error:
+            return Outcome(prev_end, 'error', 'pageload_object_error')
+        return Outcome(prev_end, 'ok')
+
+    def run(self, context):
+        self.connect_at = self.now()
+        if self.connect_at >= self.stop:
+            raise ValueError('observation ended during adapter startup')
+        self.session_event(self.connect_at)
+        try:
+            end = self.drive(context)
+        except Outcome as outcome:
+            end = outcome
+        finally:
+            self.wire.close()
+        self.pageload_progress(end.at, force=True)
+        for req in sorted(self.inflight.values(), key=lambda r: r.index):
+            if end.status == 'censored' and req.actual + self.object_timeout <= end.at:
+                req_end = Outcome(req.actual + self.object_timeout, 'timeout', 'request_deadline')
+            else:
+                req_end = end
+            self.pageload_request_event(req, req_end.at, req_end)
+        self.inflight.clear()
+        if self.current_page is not None:
+            cp = self.current_page
+            self._emit_not_started_for_page(cp['page'], end.at, end.reason)
+            page_status = 'censored' if end.status == 'censored' else 'error'
+            self.log.emit('page_end', end.at, dict(
+                session_id=self.session_id, page_id=cp['page']['page_id'],
+                actual_start_offset_ns=cp['start_at'], end_offset_ns=end.at,
+                late=cp['late'], status=page_status,
+                completed_objects=cp['ok'], total_objects=cp['total_objects']))
+            self.current_page = None
+        unissued = Outcome(end.at, 'not_started', end.reason)
+        for page in self.pages:
+            for wave in page['waves']:
+                for obj in wave['objects']:
+                    oid = obj['object_id']
+                    if oid not in self.terminal_oids:
+                        idx = self.req_index_by_oid[oid]
+                        req = Request(idx, obj, None, None, 0 if idx > 0 else None,
+                                      page_id=page['page_id'], wave=wave['wave'],
+                                      object_id=oid, obj_type=obj['type'])
+                        self.pageload_request_event(req, end.at, unissued)
+        self.session_event(end.at, end)
+        if end.reason:
+            print('{}: {}'.format(self.session_id, end.reason), file=sys.stderr)
+        return end.code
+
+
+def main(argv):
+    args = parse_args(argv)
+    try:
+        plan, session = load_plan(args.plan, args.session_id)
+        context = tls_context(args.tls_ca)
+        # Own the buffer for stdout as well; a write failure must exit 2 rather
+        # than retrying a broken sys.stdout buffer at interpreter shutdown.
+        stream = (os.fdopen(os.dup(sys.stdout.fileno()), 'w', encoding='utf-8') if args.events == '-'
+                  else open(args.events, 'x', encoding='utf-8'))
+        worker_cls = PageloadWorker if plan['workload'] == 'pageload' else Worker
+        with stream:
+            return worker_cls(args, plan, session, EventLog(stream, plan['identity'])).run(context)
+    except (OSError, ValueError) as err:
+        print('trp-tcp-adapter: {}'.format(err), file=sys.stderr)
+    except Exception:
+        traceback.print_exc()
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,373 @@
+{
+  "campaign_id": "design-v2",
+  "campaign_overhead": {
+    "runtime_s": 0,
+    "storage_bytes": 0
+  },
+  "conditions": [
+    {
+      "path_case": "n0",
+      "update_mode": "update_no_interruption"
+    },
+    {
+      "path_case": "du",
+      "update_mode": "update_no_interruption"
+    },
+    {
+      "path_case": "dd",
+      "update_mode": "update_no_interruption"
+    },
+    {
+      "path_case": "cd",
+      "update_mode": "update_no_interruption"
+    },
+    {
+      "path_case": "s20",
+      "update_mode": "static_b"
+    },
+    {
+      "path_case": "s150",
+      "update_mode": "static_b"
+    },
+    {
+      "path_case": "d20",
+      "update_mode": "static_b"
+    },
+    {
+      "path_case": "d40",
+      "update_mode": "static_b"
+    }
+  ],
+  "config_version": 1,
+  "costs": {
+    "mvfst--bulk--cd--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "mvfst--bulk--d20--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "mvfst--bulk--d40--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "mvfst--bulk--dd--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "mvfst--bulk--du--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "mvfst--bulk--n0--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "mvfst--bulk--s150--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "mvfst--bulk--s20--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "mvfst--pageload--dd--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "mvfst--pageload--du--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "mvfst--pageload--n0--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "mvfst--pageload--s150--static_b": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "mvfst--pageload--s20--static_b": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "quiche--bulk--cd--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "quiche--bulk--d20--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "quiche--bulk--d40--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "quiche--bulk--dd--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "quiche--bulk--du--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "quiche--bulk--n0--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "quiche--bulk--s150--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "quiche--bulk--s20--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "quiche--pageload--dd--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "quiche--pageload--du--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "quiche--pageload--n0--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "quiche--pageload--s150--static_b": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "quiche--pageload--s20--static_b": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "tcp_tls--bulk--cd--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "tcp_tls--bulk--d20--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "tcp_tls--bulk--d40--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 2500000
+    },
+    "tcp_tls--bulk--dd--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "tcp_tls--bulk--du--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "tcp_tls--bulk--n0--update_no_interruption": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "tcp_tls--bulk--s150--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "tcp_tls--bulk--s20--static_b": {
+      "runtime_s": 47,
+      "storage_bytes": 9510000
+    },
+    "tcp_tls--pageload--dd--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "tcp_tls--pageload--du--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "tcp_tls--pageload--n0--update_no_interruption": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "tcp_tls--pageload--s150--static_b": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    },
+    "tcp_tls--pageload--s20--static_b": {
+      "runtime_s": 32,
+      "storage_bytes": 9010000
+    }
+  },
+  "design_inputs": {
+    "analysis_spec": {
+      "path": "../../docs/design_v2_analysis_placeholder.md",
+      "sha256": "9f07b18a7c0fcb3639a6b8c9a56163bec48d73cce1df062d7b76a4db3a06095f"
+    },
+    "environment_lock": {
+      "path": "../../ops/images.v2.lock.json",
+      "sha256": "31aab966b03bf9ac9743071bf97633f11ad341bd8d9c7e3e1a104dcc1a1887c9"
+    },
+    "workload_spec": {
+      "path": "../runner.py",
+      "sha256": "79f13a039f6bfc186f4a91aaf8ff4f143a5cd658a1ed49e520185764fee6595f"
+    }
+  },
+  "design_version": "design-v2",
+  "equivalent_static_b_reuse": null,
+  "intentional_interruption_ms": 120,
+  "max_infrastructure_retries": 2,
+  "order_seed": 3669143920,
+  "pageload_s20_median_plt_ns": {
+    "mvfst": 941196393,
+    "quiche": 947652074,
+    "tcp_tls": 933118459
+  },
+  "paths": {
+    "a": {
+      "forward_mbps": 20,
+      "hop_delay_ms": 5,
+      "qdisc_hierarchy": [
+        "htb",
+        "netem"
+      ],
+      "queue_limit_bytes": null,
+      "queue_limit_packets": 120,
+      "queue_policy": "fixed_packets",
+      "reverse_mbps": 20
+    },
+    "b": {
+      "equivalent": {
+        "forward_mbps": 20,
+        "hop_delay_ms": 5,
+        "qdisc_hierarchy": [
+          "htb",
+          "netem"
+        ],
+        "queue_limit_bytes": null,
+        "queue_limit_packets": 120,
+        "queue_policy": "fixed_packets",
+        "reverse_mbps": 20
+      },
+      "higher_rtt": {
+        "forward_mbps": 20,
+        "hop_delay_ms": 15,
+        "qdisc_hierarchy": [
+          "htb",
+          "netem"
+        ],
+        "queue_limit_bytes": null,
+        "queue_limit_packets": 120,
+        "queue_policy": "fixed_packets",
+        "reverse_mbps": 20
+      },
+      "lower_capacity": {
+        "forward_mbps": 10,
+        "hop_delay_ms": 5,
+        "qdisc_hierarchy": [
+          "htb",
+          "netem"
+        ],
+        "queue_limit_bytes": null,
+        "queue_limit_packets": 120,
+        "queue_policy": "fixed_packets",
+        "reverse_mbps": 10
+      }
+    }
+  },
+  "purpose": "collection",
+  "repetitions": 16,
+  "setup_allowance_ns": 20000000000,
+  "stacks": [
+    "tcp_tls",
+    "quiche",
+    "mvfst"
+  ],
+  "v2_paths": {
+    "d20": {
+      "forward_mbps": 20,
+      "hop_delay_ms": 5,
+      "qdisc_hierarchy": [
+        "htb",
+        "netem",
+        "bfifo"
+      ],
+      "queue_limit_bytes": 50000,
+      "queue_limit_packets": null,
+      "queue_policy": "per_path_bytes_20ms",
+      "reverse_mbps": 20
+    },
+    "d20_cbr": {
+      "forward_mbps": 20,
+      "hop_delay_ms": 5,
+      "qdisc_hierarchy": [
+        "htb",
+        "netem",
+        "bfifo"
+      ],
+      "queue_limit_bytes": 50000,
+      "queue_limit_packets": null,
+      "queue_policy": "per_path_bytes_20ms",
+      "reverse_mbps": 20
+    },
+    "d40": {
+      "forward_mbps": 40,
+      "hop_delay_ms": 5,
+      "qdisc_hierarchy": [
+        "htb",
+        "netem",
+        "bfifo"
+      ],
+      "queue_limit_bytes": 100000,
+      "queue_limit_packets": null,
+      "queue_policy": "per_path_bytes_20ms",
+      "reverse_mbps": 40
+    },
+    "s150": {
+      "forward_mbps": 20,
+      "hop_delay_ms": 37.5,
+      "qdisc_hierarchy": [
+        "htb",
+        "netem",
+        "bfifo"
+      ],
+      "queue_limit_bytes": 50000,
+      "queue_limit_packets": null,
+      "queue_policy": "shared_bytes_20ms",
+      "reverse_mbps": 20
+    },
+    "s20": {
+      "forward_mbps": 20,
+      "hop_delay_ms": 5,
+      "qdisc_hierarchy": [
+        "htb",
+        "netem",
+        "bfifo"
+      ],
+      "queue_limit_bytes": 50000,
+      "queue_limit_packets": null,
+      "queue_policy": "shared_bytes_20ms",
+      "reverse_mbps": 20
+    }
+  },
+  "workload_seeds": [
+    1710045973,
+    2600364523,
+    318663680,
+    4226515370,
+    2753891361,
+    1871081525,
+    1381939634,
+    173383421,
+    3692174400,
+    95701522,
+    3165907574,
+    1414878227,
+    1354694198,
+    3002648767,
+    3208108715,
+    4180728228
+  ],
+  "workloads": [
+    "bulk",
+    "pageload"
+  ]
+}

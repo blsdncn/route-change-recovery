@@ -1,0 +1,7 @@
+proxygen https://github.com/facebook/proxygen.git ef7fa10462abb79de8b20c7adfa5b7eb1f42bbb9
+folly https://github.com/facebook/folly.git 25bb18ffb2f2082930ed072812719adf29e844a0
+fizz https://github.com/facebookincubator/fizz.git f6adeed8e374e20e43a171626b6a429182d416af
+mvfst https://github.com/facebook/mvfst.git 843c47a1c91a2bf806d7a79d4821c27bba36e545
+wangle https://github.com/facebook/wangle.git 6e9c0a920ea306800efae2b8d50d6da09ca15e5a
+glog https://github.com/google/glog.git 3411d58669fe07e70335b252299432a00d1e7c6c
+libevent https://github.com/libevent/libevent.git 4d9b432eef84eb0f9555dfa9249c20ecc823af0d

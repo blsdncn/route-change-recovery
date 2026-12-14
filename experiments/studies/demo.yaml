@@ -1,0 +1,5 @@
+# A short demonstration, not a study. One quic-go download per condition.
+rounds: 1
+runs:
+  - {route: [150, 20-150], change: none, sender: quic-go}
+  - {route: 20-150, change: port, sender: quic-go}

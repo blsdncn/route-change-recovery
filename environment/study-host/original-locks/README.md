@@ -1,0 +1,3 @@
+# Original Study Image Locks
+
+These four files are unchanged provenance records from the original data collection runs. `images.lock.json` pinned the Containernet image and Ubuntu base digest, `images.migration.lock.json` recorded the original TCP+TLS build, `images.e1.lock.json` recorded the patched quic-go build for the `quicgo-reset` study, and `images.e4.lock.json` recorded the updated picoquic build for the `picoquic-builds` study. Rebuilding the images locally produces different Docker image IDs even when the binaries, application files, and package versions match, so `environment/images.lock.json` verifies image contents and `setup.sh` writes local IDs to `environment/images.local.json`.
