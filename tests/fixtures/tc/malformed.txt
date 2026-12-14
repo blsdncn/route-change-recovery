@@ -1,0 +1,5 @@
+qdisc htb 1: root
+ Sent 90000 bytes 90 pkt (dropped 11, overlimits 25 requeues 2)
+ backlog invalid 60p
+qdisc netem not-a-handle parent 1:1
+ Sent 10 bytes 1 pkt (dropped 0, overlimits 0 requeues 0)

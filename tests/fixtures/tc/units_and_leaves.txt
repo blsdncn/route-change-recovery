@@ -1,0 +1,12 @@
+qdisc htb 1: root refcnt 2
+ Sent 100000 bytes 100 pkt (dropped 4, overlimits 25 requeues 0)
+ backlog 2.5 Mb 12p requeues 0
+qdisc netem 10: parent 1:1 limit 60 delay 5ms
+	Sent  50000   bytes  50 pkts  ( dropped 3 , overlimits 0 requeues 0 )
+	backlog 1.5Kb  10 p requeues 0
+qdisc netem 20: parent 1:2 limit 60 delay 5ms
+ Sent 50000 bytes 50 pkt (dropped 1, overlimits 0 requeues 0)
+ backlog 2Gb 2p requeues 0
+qdisc clsact ffff: parent ffff:fff1
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0

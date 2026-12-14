@@ -1,0 +1,4 @@
+qdisc htb 1: root refcnt 2
+ Sent 90000 bytes 90 pkt (dropped 11, overlimits 25 requeues 2)
+qdisc netem 10: parent 1:1 limit 60 delay 5ms
+ backlog 0b 0p requeues 0
