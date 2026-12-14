@@ -1,0 +1,7 @@
+/runs/
+/build/
+/.venv/
+/environment/images.local.json
+__pycache__/
+*.pyc
+*.egg-info/
