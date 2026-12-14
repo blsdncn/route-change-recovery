@@ -32,6 +32,7 @@ make extract STUDY=picoquic-c4
 ```
 
 - `make download` fetches the archive, checks its SHA-256 and unpacks it into `runs/downloads/`. If it is interrupted, run it again and it continues.
+- The archives are in [a Google Drive folder](https://drive.google.com/drive/folders/19v9odmo0pUTPgnPlC1Vn2E76pTViGCcq), which limits how often a large file can be downloaded in one day. If that happens, the command says what to do.
 - `make extract` writes `runs/extracted/picoquic-c4/` and compares the result with `data/`. It never changes `data/`.
 
 The last lines should say that every file matches:

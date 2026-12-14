@@ -479,6 +479,15 @@ class FetchAndManifest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not published yet"):
                 fetch.entry_for("demo", rec)
 
+    def test_a_web_page_is_not_saved_as_an_archive(self):
+        page = mock.MagicMock()
+        page.__enter__.return_value.headers.get_content_type.return_value = "text/html"
+        with TemporaryDirectory() as temporary, mock.patch.object(fetch.urllib.request, "urlopen", return_value=page):
+            partial = Path(temporary) / "demo.tar.zst.part"
+            with self.assertRaisesRegex(ValueError, "web page instead"):
+                fetch.download("https://example.org/demo", 10, partial)
+            self.assertFalse(partial.exists())
+
     def test_manifest_covers_preliminary_and_published_files(self):
         with TemporaryDirectory() as temporary:
             data = Path(temporary)

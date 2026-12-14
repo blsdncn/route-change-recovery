@@ -49,6 +49,10 @@ def download(url, size, partial, log=print):
         return
     request = urllib.request.Request(url, headers={"Range": "bytes=%d-" % have} if have else {})
     with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+        if response.headers.get_content_type() == "text/html":  # Google Drive does this when a file is too busy
+            raise ValueError("The server sent a web page instead of the archive. Run the same command again later.\n"
+                             "Or open this address in a browser, save the archive as %s\n"
+                             "and run the same command again:\n%s" % (partial, url))
         if have and getattr(response, "status", None) != 206:
             log("The server cannot continue a download. Starting again.")
             have = 0
