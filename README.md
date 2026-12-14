@@ -6,6 +6,8 @@ We downloaded a 40 MB file while the network moved it to another path, with and 
 
 ## Start here
 
+**To check the paper, you only need this step.** It runs on an ordinary computer, without a virtual machine. Running the experiments again is optional, and comes [later](#three-ways-to-use-this-repository).
+
 Rebuild all eight figures and Tables 3 to 5. Check 212 values against the paper, including the counts in Table 1. This needs Python 3.10 or newer and takes about a minute, most of it installing matplotlib.
 
 ```bash

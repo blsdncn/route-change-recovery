@@ -508,7 +508,7 @@ def check_docker(probe: SystemProbe) -> tuple[CheckResult, bool]:
                 name="docker",
                 status="fail",
                 summary=f"Cannot access Docker daemon ({detail}{extra})",
-                fix="Add your user to the docker group (sudo usermod -aG docker $USER and re-login) or run ./setup.sh.",
+                fix="If you just ran ./setup.sh, log out and back in, then try again. If not, run ./setup.sh.",
                 levels=(3,),
             ),
             False,

@@ -545,6 +545,8 @@ fi
 echo ""
 echo "Setup complete."
 if [[ "$GROUP_ADDED" -eq 1 ]]; then
-  echo "Note: $TARGET_USER was added to the docker group. Log out and back in (or run 'newgrp docker') before running 'make doctor' without sudo."
+  echo "Now log out and back in, because $TARGET_USER was added to the docker group."
+  echo "Then return to this folder and run 'make doctor' and 'make demo'."
+else
+  echo "Next, run 'make doctor' and 'make demo'."
 fi
-echo "Next steps: run 'make doctor', 'make reproduce', or 'make demo'."

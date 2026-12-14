@@ -124,8 +124,7 @@ def stall_message(findings, policy):
     complete = len(top) < TOP_STALLS_KEPT or min(event["oversleep_ms"] for event in top) <= threshold
     if complete and over and len(allowed) == len(over):
         return None
-    return "max oversleep {} ms > {} ms threshold (p99={} ms, steal={}%)".format(
-        doc["max_oversleep_ms"], float(threshold), doc.get("p99_oversleep_ms"), doc.get("steal_pct"))
+    return "the machine paused for up to {:.2f} ms, more than {:g} ms".format(doc["max_oversleep_ms"], threshold)
 
 
 def judge(findings, policy):

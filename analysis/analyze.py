@@ -204,7 +204,7 @@ def analyze(folder, root=ROOT):
         lines += ["", "(*) The paper's timing rule would have excluded %d of these downloads: %s" % (len(shown), ", ".join(shown))]
     elif warnings is None:
         lines += ["", "This run has no warnings.json, so downloads that the paper's timing rule would exclude are not marked."]
-    lines += ["", "Differences within each round:", "", *difference_lines(run, published)]
+    lines += ["", "Differences within each round. A minus sign means that the first one finished sooner:", "", *difference_lines(run, published)]
     if min(counts) < len(st.PAPER_ROUNDS):
         lines += ["", "Too few rounds for the paper's comparison. The paper uses five rounds per condition, and this run has %s." % (
             "1" if set(counts) == {1} else "%d to %d" % (min(counts), max(counts)) if min(counts) < max(counts) else counts[0]),

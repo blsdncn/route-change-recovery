@@ -31,11 +31,14 @@ cd route-change-recovery
 ./setup.sh
 ```
 
-Setup installs Docker, TShark and a few tools. It downloads five images by digest, builds three more from pinned sources, and checks all eight. `./setup.sh --help` lists every change it makes to the system. It is safe to run again, and it continues where it stopped if a download fails.
+If you already cloned the repository in this virtual machine, go to its folder and start with `./setup.sh`.
 
-If setup added you to the `docker` group, log out and back in. Return to the repository folder and check the machine:
+Setup takes about 10 minutes. It installs Docker, TShark and a few tools. It downloads five images by digest, builds three more from pinned sources, and checks all eight. `./setup.sh --help` lists every change it makes to the system. It is safe to run again, and it continues where it stopped if a download fails.
+
+Log out and back in, because setup adds you to the `docker` group. Then check the machine:
 
 ```bash
+cd route-change-recovery
 make doctor
 ```
 
